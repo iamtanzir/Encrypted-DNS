@@ -67,7 +67,7 @@ class SettingsViewModelTest {
         coEvery { ConfigUpdateScheduler.scheduleConfigUpdate(any(), any()) } just Runs
         every { DailySummaryScheduler.scheduleDailySummary(any()) } just Runs
         every { DailySummaryScheduler.cancelDailySummary(any()) } just Runs
-        every { CrashReportingManager.toggleSentry(any(), any()) } just Runs
+        every { CrashReportingManager.setEnabled(any(), any()) } just Runs
     }
 
     @After
@@ -151,10 +151,10 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `crash reporting toggle persists and applies to Sentry`() {
+    fun `crash reporting toggle persists and applies immediately`() {
         newVm().setCrashReportingEnabled(true)
         coVerify { appPrefs.setCrashReportingEnabled(true) }
-        verify { CrashReportingManager.toggleSentry(any(), true) }
+        verify { CrashReportingManager.setEnabled(any(), true) }
     }
 
     @Test
@@ -253,6 +253,6 @@ class SettingsViewModelTest {
         verify { ServiceController.requestRestart(any()) }
         coVerify { FilterUpdateScheduler.scheduleFilterUpdate(any(), appPrefs) }
         verify { DailySummaryScheduler.scheduleDailySummary(any()) }
-        verify { CrashReportingManager.toggleSentry(any(), false) }
+        verify { CrashReportingManager.setEnabled(any(), false) }
     }
 }

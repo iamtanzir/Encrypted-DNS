@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">Privasi &amp; Diagnostik</string>
     <string name="settings_privacy_diagnostics_desc">Kelola laporan kerusakan dan log lokal</string>
     <string name="settings_crash_reporting_title">Laporan Kerusakan Anonim</string>
-    <string name="settings_crash_reporting_subtitle">Kirim log kesalahan secara otomatis untuk membantu kami memperbaiki masalah. Tidak ada data pribadi yang disertakan.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Ekspor Log Lokal</string>
     <string name="settings_export_logs_subtitle">Bagikan log debug offline langsung melalui Email, Telegram, dll.</string>
     <string name="settings_export_logs_chooser_title">Bagikan Log</string>

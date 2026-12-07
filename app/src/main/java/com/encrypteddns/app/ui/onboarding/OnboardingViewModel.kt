@@ -28,7 +28,7 @@ class OnboardingViewModel(
         viewModelScope.launch {
             appPrefs.setCrashReportingEnabled(enabled)
             // also toggle it immediately so it starts or stops
-            com.encrypteddns.app.utils.CrashReportingManager.toggleSentry(getApplication(), enabled)
+            com.encrypteddns.app.utils.CrashReportingManager.setEnabled(getApplication(), enabled)
         }
     }
 

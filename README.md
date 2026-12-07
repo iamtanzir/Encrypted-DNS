@@ -93,7 +93,7 @@ for a normal build. The Android TV companion app lives in `encryptedtv/` and bui
 
 ## Privacy
 
-- No analytics SDKs and no crash reporting unless you explicitly opt in.
+- No analytics SDKs. Optional crash logs are stored only on your device and are never uploaded.
 - Filter lists and settings are stored only on your device.
 - Settings backup is a local file that you export yourself.
 - The app never proxies or inspects your traffic beyond DNS answers (and HTTPS filtering only when enabled).

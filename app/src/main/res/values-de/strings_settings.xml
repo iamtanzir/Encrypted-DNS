@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">Datenschutz &amp; Diagnose</string>
     <string name="settings_privacy_diagnostics_desc">Absturzberichte und lokale Protokolle verwalten</string>
     <string name="settings_crash_reporting_title">Anonyme Absturzberichte</string>
-    <string name="settings_crash_reporting_subtitle">Fehlerprotokolle automatisch senden, um Probleme zu beheben. Es werden keine persönlichen Daten erfasst.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Lokale Protokolle exportieren</string>
     <string name="settings_export_logs_subtitle">Offline-Debug-Protokolle direkt per E-Mail, Telegram usw. teilen.</string>
     <string name="settings_export_logs_chooser_title">Protokolle teilen</string>

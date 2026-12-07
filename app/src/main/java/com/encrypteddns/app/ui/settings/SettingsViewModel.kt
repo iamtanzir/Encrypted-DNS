@@ -174,7 +174,7 @@ class SettingsViewModel(
     fun setCrashReportingEnabled(enabled: Boolean) {
         viewModelScope.launch {
             appPrefs.setCrashReportingEnabled(enabled)
-            CrashReportingManager.toggleSentry(getApplication(), enabled)
+            CrashReportingManager.setEnabled(getApplication(), enabled)
         }
     }
 
@@ -382,7 +382,7 @@ class SettingsViewModel(
 
             scheduleUpdates()
             DailySummaryScheduler.scheduleDailySummary(context)
-            CrashReportingManager.toggleSentry(getApplication(), false)
+            CrashReportingManager.setEnabled(getApplication(), false)
 
             _events.toast(R.string.settings_reset_success)
         }

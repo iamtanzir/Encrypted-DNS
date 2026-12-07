@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">ความเป็นส่วนตัว &amp; การวินิจฉัย</string>
     <string name="settings_privacy_diagnostics_desc">จัดการรายงานข้อขัดข้องและบันทึกในเครื่อง</string>
     <string name="settings_crash_reporting_title">รายงานข้อขัดข้องแบบไม่ระบุตัวตน</string>
-    <string name="settings_crash_reporting_subtitle">ส่งบันทึกข้อผิดพลาดโดยอัตโนมัติเพื่อช่วยเราแก้ไขปัญหา ไม่มีข้อมูลส่วนบุคคลรวมอยู่ด้วย</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">ส่งออกบันทึกในเครื่อง</string>
     <string name="settings_export_logs_subtitle">แชร์บันทึกการแก้ไขจุดบกพร่องแบบออฟไลน์โดยตรงผ่านอีเมล, Telegram ฯลฯ</string>
     <string name="settings_export_logs_chooser_title">แชร์บันทึก</string>

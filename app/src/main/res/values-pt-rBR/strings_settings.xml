@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">Privacidade &amp; Diagnóstico</string>
     <string name="settings_privacy_diagnostics_desc">Gerenciar relatórios de falhas e logs locais</string>
     <string name="settings_crash_reporting_title">Relatórios anônimos de falhas</string>
-    <string name="settings_crash_reporting_subtitle">Enviar automaticamente logs de erros para nos ajudar a corrigir problemas. Nenhum dado pessoal é incluído.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Exportar Logs Locais</string>
     <string name="settings_export_logs_subtitle">Compartilhe logs de depuração offline diretamente via Email, Telegram, etc.</string>
     <string name="settings_export_logs_chooser_title">Compartilhar Logs</string>

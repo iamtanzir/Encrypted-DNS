@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">プライバシー &amp; 診断</string>
     <string name="settings_privacy_diagnostics_desc">クラッシュレポートとローカルログの管理</string>
     <string name="settings_crash_reporting_title">匿名のクラッシュレポート</string>
-    <string name="settings_crash_reporting_subtitle">問題解決のためにエラーログを自動的に送信します。個人データは含まれません。</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">ローカルログのエクスポート</string>
     <string name="settings_export_logs_subtitle">オフラインのデバッグログをメールやTelegramなどで直接共有します。</string>
     <string name="settings_export_logs_chooser_title">ログを共有</string>

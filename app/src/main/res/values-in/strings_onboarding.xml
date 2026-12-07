@@ -23,7 +23,9 @@
     <string name="onboarding_complete_stats">Ketuk \&quot;Mulai\&quot; untuk mengaktifkan perlindungan</string>
     <string name="onboarding_battery_unsupported">Tidak Didukung</string>
     <string name="onboarding_crash_report_title">Bantu Tingkatkan Encrypted DNS</string>
-    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS sangat mengutamakan privasi. Kami meminta izin Anda untuk mengumpulkan laporan kerusakan anonim guna membantu kami memperbaiki bug dengan cepat.\n\nIni sepenuhnya OPSIONAL, TIDAK berisi informasi identitas pribadi (PII), dan dapat dinonaktifkan kapan saja di Pengaturan.</string>
+    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS is privacy-first. You can let the app keep anonymous crash logs on this device to help diagnose bugs.
+
+This is strictly OPT-IN, contains NO personal identifiable information (PII), and can be disabled anytime in Settings. Logs stay on your device and are only shared if you export them.</string>
     <string name="onboarding_crash_report_btn_yes">Ya, bantu tingkatkan Encrypted DNS</string>
     <string name="onboarding_crash_report_btn_no">Tidak, terima kasih</string>
 </resources>

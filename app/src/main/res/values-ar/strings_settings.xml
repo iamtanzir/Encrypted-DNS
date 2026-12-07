@@ -131,7 +131,7 @@
     <string name="settings_privacy_diagnostics_title">الخصوصية &amp; التشخيصات</string>
     <string name="settings_privacy_diagnostics_desc">إدارة تقارير الأعطال والسجلات المحلية</string>
     <string name="settings_crash_reporting_title">الإبلاغ عن الأعطال المجهولة</string>
-    <string name="settings_crash_reporting_subtitle">إرسال سجلات الأخطاء تلقائيًا لمساعدتنا في إصلاح المشكلات. لا يتم تضمين أي بيانات شخصية.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">تصدير السجلات المحلية</string>
     <string name="settings_export_logs_subtitle">شارك سجلات التصحيح في وضع عدم الاتصال مباشرة عبر البريد الإلكتروني، Telegram، إلخ.</string>
     <string name="settings_export_logs_chooser_title">مشاركة السجلات</string>

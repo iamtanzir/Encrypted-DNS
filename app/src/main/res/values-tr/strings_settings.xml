@@ -131,7 +131,7 @@ Veri toplama yok. İzleme yok.&quot;</string>
     <string name="settings_privacy_diagnostics_title">Gizlilik &amp; Teşhis</string>
     <string name="settings_privacy_diagnostics_desc">Çökme raporlarını ve yerel günlükleri yönetin</string>
     <string name="settings_crash_reporting_title">Anonim Çökme Raporlama</string>
-    <string name="settings_crash_reporting_subtitle">Sorunları çözmemize yardımcı olmak için hata günlüklerini otomatik olarak gönderin. Hiçbir kişisel veri dahil edilmez.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Yerel Günlükleri Dışa Aktar</string>
     <string name="settings_export_logs_subtitle">Çevrimdışı hata ayıklama günlüklerini doğrudan E-posta, Telegram vb. yoluyla paylaşın.</string>
     <string name="settings_export_logs_chooser_title">Günlükleri Paylaş</string>

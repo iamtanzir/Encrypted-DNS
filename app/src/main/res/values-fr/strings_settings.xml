@@ -204,7 +204,7 @@
     <string name="settings_privacy_diagnostics_title">Confidentialité &amp; Diagnostics</string>
     <string name="settings_privacy_diagnostics_desc">Gérer les rapports de plantage et les journaux locaux</string>
     <string name="settings_crash_reporting_title">Rapports de plantage anonymes</string>
-    <string name="settings_crash_reporting_subtitle">Envoyer automatiquement les journaux d\'erreurs pour nous aider à résoudre les problèmes. Aucune donnée personnelle n\'est incluse.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Exporter les journaux locaux</string>
     <string name="settings_export_logs_subtitle">Partager les journaux de débogage hors ligne directement par e-mail, Telegram, etc.</string>
     <string name="settings_export_logs_chooser_title">Partager les journaux</string>

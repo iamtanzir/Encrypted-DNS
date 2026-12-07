@@ -141,7 +141,7 @@
     <string name="settings_privacy_diagnostics_title">Құпиялылық &amp; диагностика</string>
     <string name="settings_privacy_diagnostics_desc">Құлау есептерін және жергілікті журналдарды басқару</string>
     <string name="settings_crash_reporting_title">Анонимді құлау есептері</string>
-    <string name="settings_crash_reporting_subtitle">Мәселелерді түзетуге көмектесу үшін қате журналдарын автоматты түрде жіберу. Жеке деректер қамтылмайды.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Жергілікті журналдарды экспорттау</string>
     <string name="settings_export_logs_subtitle">Оффлайн жөндеу журналдарын Email, Telegram және т.б. арқылы бөлісіңіз.</string>
     <string name="settings_export_logs_chooser_title">Журналдармен бөлісу</string>

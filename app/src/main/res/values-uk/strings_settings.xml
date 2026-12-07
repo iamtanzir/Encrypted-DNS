@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">Конфіденційність &amp; Діагностика</string>
     <string name="settings_privacy_diagnostics_desc">Керування звітами про збої та локальними журналами</string>
     <string name="settings_crash_reporting_title">Анонімні звіти про помилки</string>
-    <string name="settings_crash_reporting_subtitle">Автоматично надсилати журнали помилок, щоб допомогти нам у їх усуненні. Особисті дані не збираються.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Експорт локальних журналів</string>
     <string name="settings_export_logs_subtitle">Поділіться офлайн-журналами налагодження безпосередньо через Email, Telegram тощо.</string>
     <string name="settings_export_logs_chooser_title">Поділитися журналами</string>

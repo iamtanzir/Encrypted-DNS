@@ -23,7 +23,9 @@
     <string name="onboarding_complete_desc">Gratulálunk! A Encrypted DNS be van állítva, és készen áll, hogy megvédje eszközét a reklámoktól és nyomkövetőktől.</string>
     <string name="onboarding_complete_stats">Koppintson a \&quot;Kezdés\&quot; gombra a védelem bekapcsolásához</string>
     <string name="onboarding_crash_report_title">Segítsen fejleszteni a Encrypted DNS-t</string>
-    <string name="onboarding_crash_report_desc" formatted="false">A Encrypted DNS az adatvédelmet helyezi az első helyre. Engedélyét kérjük névtelen hibajelentések gyűjtéséhez, hogy gyorsan javíthassuk a hibákat.\n\nEz szigorúan ÖNKÉNTES, NEM tartalmaz személyazonosításra alkalmas adatot (PII), és bármikor kikapcsolható a Beállításokban.</string>
+    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS is privacy-first. You can let the app keep anonymous crash logs on this device to help diagnose bugs.
+
+This is strictly OPT-IN, contains NO personal identifiable information (PII), and can be disabled anytime in Settings. Logs stay on your device and are only shared if you export them.</string>
     <string name="onboarding_crash_report_btn_yes">Igen, segítek fejleszteni</string>
     <string name="onboarding_crash_report_btn_no">Nem, köszönöm</string>
 </resources>

@@ -37,7 +37,7 @@ class EncryptedDnsApplication : Application() {
 
         if (BuildConfig.DEBUG) {
             Timber.plant(DebugTree())
-            CrashReportingManager.toggleSentry(this, true)
+            CrashReportingManager.setEnabled(this, true)
         }
         
         // Plant File logging tree for all builds to allow log export
@@ -56,7 +56,7 @@ class EncryptedDnsApplication : Application() {
         applicationScope.launch {
             // Restore Crash Reporting & Diagnostic File Logging state dynamically
             val isCrashReportingEnabled = BuildConfig.DEBUG || appPreferences.crashReportingEnabled.first()
-            CrashReportingManager.toggleSentry(this@EncryptedDnsApplication, isCrashReportingEnabled)
+            CrashReportingManager.setEnabled(this@EncryptedDnsApplication, isCrashReportingEnabled)
             val isDiagnosticLoggingEnabled = appPreferences.diagnosticLoggingEnabled.first()
             FileLoggingTree.setEnabled(this@EncryptedDnsApplication, isDiagnosticLoggingEnabled)
 

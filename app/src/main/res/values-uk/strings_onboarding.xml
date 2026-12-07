@@ -23,7 +23,9 @@
     <string name="onboarding_complete_stats">Натисніть \&quot;Почати\&quot;, щоб увімкнути захист</string>
     <string name="onboarding_battery_unsupported">Не підтримується</string>
     <string name="onboarding_crash_report_title">Допоможіть покращити Encrypted DNS</string>
-    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS ставить конфіденційність на перше місце. Ми просимо вашого дозволу на збір анонімних звітів про помилки, щоб ми могли швидко їх виправляти.\n\nЦе строго ДОБРОВІЛЬНО, НЕ містить персональних даних (PII) і може бути вимкнено в будь-який час у Налаштуваннях.</string>
+    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS is privacy-first. You can let the app keep anonymous crash logs on this device to help diagnose bugs.
+
+This is strictly OPT-IN, contains NO personal identifiable information (PII), and can be disabled anytime in Settings. Logs stay on your device and are only shared if you export them.</string>
     <string name="onboarding_crash_report_btn_yes">Так, допомогти покращити Encrypted DNS</string>
     <string name="onboarding_crash_report_btn_no">Ні, дякую</string>
 </resources>

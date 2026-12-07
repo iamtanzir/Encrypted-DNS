@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">Privacy &amp; Diagnostica</string>
     <string name="settings_privacy_diagnostics_desc">Gestisci le segnalazioni di arresti anomali e i log locali</string>
     <string name="settings_crash_reporting_title">Segnalazione anonima arresti anomali</string>
-    <string name="settings_crash_reporting_subtitle">Invia automaticamente i log degli errori per aiutarci a risolvere i problemi. Non sono inclusi dati personali.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Esporta log locali</string>
     <string name="settings_export_logs_subtitle">Condividi i log di debug offline direttamente tramite Email, Telegram, ecc.</string>
     <string name="settings_export_logs_chooser_title">Condividi log</string>

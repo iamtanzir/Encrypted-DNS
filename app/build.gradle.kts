@@ -200,10 +200,6 @@ android {
             keepDebugSymbols.add("**/libdatastore_shared_counter.so")
             keepDebugSymbols.add("**/libgojni.so")
         }
-
-        resources {
-            excludes += "**/sentry-debug-meta.properties"
-        }
     }
 }
 
@@ -276,7 +272,6 @@ dependencies {
 
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.sentry.android)
 
     // Google Play In-App Update (store flavor only)
     "storeImplementation"(libs.play.app.update)

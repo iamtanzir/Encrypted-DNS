@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">פרטיות &amp; אבחון</string>
     <string name="settings_privacy_diagnostics_desc">נהל דוחות קריסה ויומנים מקומיים</string>
     <string name="settings_crash_reporting_title">דיווח קריסות אנונימי</string>
-    <string name="settings_crash_reporting_subtitle">שלח יומני שגיאות באופן אוטומטי כדי לעזור לנו לתקן בעיות. לא נכלל מידע אישי.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">ייצוא יומנים מקומיים</string>
     <string name="settings_export_logs_subtitle">שתף יומני איתור באגים לא מקוונים ישירות דרך דוא&quot;ל, Telegram וכו\'.</string>
     <string name="settings_export_logs_chooser_title">שתף יומנים</string>

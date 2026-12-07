@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">隐私 &amp; 诊断</string>
     <string name="settings_privacy_diagnostics_desc">管理崩溃报告和本地日志</string>
     <string name="settings_crash_reporting_title">匿名崩溃报告</string>
-    <string name="settings_crash_reporting_subtitle">自动发送错误日志以帮助我们修复问题。不包含任何个人数据。</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">导出本地日志</string>
     <string name="settings_export_logs_subtitle">直接通过电子邮件、Telegram 等分享离线调试日志。</string>
     <string name="settings_export_logs_chooser_title">分享日志</string>

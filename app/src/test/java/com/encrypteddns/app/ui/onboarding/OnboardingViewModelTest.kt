@@ -72,9 +72,9 @@ class OnboardingViewModelTest {
     @Test
     fun `crash reporting choice is saved and applied immediately`() {
         mockkObject(CrashReportingManager)
-        every { CrashReportingManager.toggleSentry(any(), any()) } just Runs
+        every { CrashReportingManager.setEnabled(any(), any()) } just Runs
         vm.setCrashReportingEnabled(true)
         coVerify { appPrefs.setCrashReportingEnabled(true) }
-        verify { CrashReportingManager.toggleSentry(any(), true) }
+        verify { CrashReportingManager.setEnabled(any(), true) }
     }
 }

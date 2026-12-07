@@ -23,7 +23,9 @@
     <string name="onboarding_complete_desc">Gratulujeme! Encrypted DNS je nakonfigurováno a připraveno chránit vaše zařízení před reklamami a sledovači.</string>
     <string name="onboarding_complete_stats">Klepnutím na „Začít“ aktivujete ochranu</string>
     <string name="onboarding_crash_report_title">Pomozte vylepšit Encrypted DNS</string>
-    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS klade soukromí na první místo. Rádi bychom vás požádali o svolení shromažďovat anonymní zprávy o chybách, které nám pomohou rychle řešit problémy.\n\nTato volba je přísně DOBROVOLNÁ, neobsahuje ŽÁDNÉ osobní identifikační údaje (PII) a lze ji kdykoli vypnout v Nastavení.</string>
+    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS is privacy-first. You can let the app keep anonymous crash logs on this device to help diagnose bugs.
+
+This is strictly OPT-IN, contains NO personal identifiable information (PII), and can be disabled anytime in Settings. Logs stay on your device and are only shared if you export them.</string>
     <string name="onboarding_crash_report_btn_yes">Ano, chci pomoci vylepšit Encrypted DNS</string>
     <string name="onboarding_crash_report_btn_no">Ne, děkuji</string>
 </resources>

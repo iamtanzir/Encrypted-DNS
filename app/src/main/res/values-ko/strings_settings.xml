@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">개인정보 보호 &amp; 진단</string>
     <string name="settings_privacy_diagnostics_desc">크래시 보고서 및 로컬 로그 관리</string>
     <string name="settings_crash_reporting_title">익명 크래시 보고서</string>
-    <string name="settings_crash_reporting_subtitle">문제 해결을 돕기 위해 오류 로그를 자동으로 보냅니다. 개인 데이터는 포함되지 않습니다.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">로컬 로그 내보내기</string>
     <string name="settings_export_logs_subtitle">오프라인 디버그 로그를 이메일, Telegram 등을 통해 직접 공유하세요.</string>
     <string name="settings_export_logs_chooser_title">로그 공유</string>

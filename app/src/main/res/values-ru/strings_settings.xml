@@ -130,7 +130,7 @@
     <string name="settings_privacy_diagnostics_title">Конфиденциальность &amp; Диагностика</string>
     <string name="settings_privacy_diagnostics_desc">Управление отчетами об ошибках и локальными логами</string>
     <string name="settings_crash_reporting_title">Анонимные отчеты об ошибках</string>
-    <string name="settings_crash_reporting_subtitle">Автоматически отправлять логи ошибок, чтобы помочь нам в их устранении. Личные данные не собираются.</string>
+    <string name="settings_crash_reporting_subtitle">Save anonymous error logs on this device to help diagnose problems. Nothing is uploaded.</string>
     <string name="settings_export_logs_title">Экспорт локальных логов</string>
     <string name="settings_export_logs_subtitle">Поделитесь офлайн-логами отладки напрямую через Email, Telegram и т.д.</string>
     <string name="settings_export_logs_chooser_title">Поделиться логами</string>

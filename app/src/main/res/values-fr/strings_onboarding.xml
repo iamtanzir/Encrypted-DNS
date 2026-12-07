@@ -23,7 +23,9 @@
     <string name="onboarding_complete_desc">Félicitations ! Encrypted DNS est configuré et prêt à protéger votre appareil contre les publicités et les traqueurs.</string>
     <string name="onboarding_complete_stats">Appuyez sur « Commencer » pour activer la protection</string>
     <string name="onboarding_crash_report_title">Aidez à améliorer Encrypted DNS</string>
-    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS respecte totalement votre vie privée. Nous souhaiterions obtenir votre autorisation pour collecter des rapports de plantage anonymes afin de nous aider à corriger rapidement les bugs.\n\nCette option est strictement facultative (OPT-IN), ne contient AUCUNE information personnelle identifiable (PII) et peut être désactivée à tout moment dans les Paramètres.</string>
+    <string name="onboarding_crash_report_desc" formatted="false">Encrypted DNS is privacy-first. You can let the app keep anonymous crash logs on this device to help diagnose bugs.
+
+This is strictly OPT-IN, contains NO personal identifiable information (PII), and can be disabled anytime in Settings. Logs stay on your device and are only shared if you export them.</string>
     <string name="onboarding_crash_report_btn_yes">Oui, aider à améliorer Encrypted DNS</string>
     <string name="onboarding_crash_report_btn_no">Non, merci</string>
 </resources>
