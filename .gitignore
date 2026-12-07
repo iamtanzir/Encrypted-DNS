@@ -42,3 +42,5 @@ adguard
 .playwright-mcp/
 .vscode/
 android-re-workspace/
+# Local release output
+/dist
