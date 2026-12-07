@@ -1,0 +1,80 @@
+package com.encrypteddns.app.ui.onboarding
+
+import android.app.Application
+import com.encrypteddns.app.data.datastore.AppPreferences
+import com.encrypteddns.app.data.entities.DnsProtocol
+import com.encrypteddns.app.data.entities.DnsProviders
+import com.encrypteddns.app.ui.MainDispatcherRule
+import com.encrypteddns.app.utils.CrashReportingManager
+import io.mockk.Runs
+import io.mockk.coVerify
+import io.mockk.coVerifyOrder
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkAll
+import io.mockk.verify
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+/** Fallback selection is covered by OnboardingFallbackDnsTest; this pins everything else. */
+class OnboardingViewModelTest {
+
+    @get:Rule
+    val mainRule = MainDispatcherRule()
+
+    private val appPrefs: AppPreferences = mockk(relaxed = true)
+    private val vm by lazy { OnboardingViewModel(appPrefs, mockk<Application>(relaxed = true)) }
+
+    @After
+    fun tearDown() = unmockkAll()
+
+    @Test
+    fun `default DNS is system DNS`() {
+        assertEquals(DnsProviders.SYSTEM, vm.selectedDnsProvider.value)
+    }
+
+    @Test
+    fun `completing with a DoH provider saves provider, protocol and url, then marks done`() = runTest {
+        vm.selectDnsProvider(DnsProviders.CLOUDFLARE)
+        vm.completeOnboarding()
+        coVerifyOrder {
+            appPrefs.setDnsProviderId("cloudflare")
+            appPrefs.setUpstreamDns("1.1.1.1")
+            appPrefs.setDnsProtocol(DnsProtocol.DOH)
+            appPrefs.setDohUrl("https://cloudflare-dns.com/dns-query")
+            appPrefs.setFallbackDns(any())
+            appPrefs.setOnboardingCompleted(true)
+        }
+    }
+
+    @Test
+    fun `a quic provider is saved as DoQ`() = runTest {
+        vm.selectDnsProvider(DnsProviders.QUAD9_DOQ)
+        vm.completeOnboarding()
+        coVerify { appPrefs.setDnsProtocol(DnsProtocol.DOQ) }
+        coVerify { appPrefs.setDohUrl("quic://dns.quad9.net") }
+    }
+
+    @Test
+    fun `a provider without an encrypted url is saved as plain DNS`() = runTest {
+        vm.selectDnsProvider(DnsProviders.SYSTEM)
+        vm.completeOnboarding()
+        coVerify { appPrefs.setDnsProtocol(DnsProtocol.PLAIN) }
+        coVerify(exactly = 0) { appPrefs.setDohUrl(any()) }
+        coVerify { appPrefs.setOnboardingCompleted(true) }
+    }
+
+    @Test
+    fun `crash reporting choice is saved and applied immediately`() {
+        mockkObject(CrashReportingManager)
+        every { CrashReportingManager.toggleSentry(any(), any()) } just Runs
+        vm.setCrashReportingEnabled(true)
+        coVerify { appPrefs.setCrashReportingEnabled(true) }
+        verify { CrashReportingManager.toggleSentry(any(), true) }
+    }
+}

@@ -1,0 +1,205 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+// Copy fdroid release APKs to build/outputs/apk/release/ with legacy un-flavored
+// filenames (encryptedtv-*-release*.apk) so F-Droid AutoUpdateMode and GitHub Release
+// deploy.yml continue to work without requiring changes in fdroiddata.
+val copyFdroidReleaseApks = tasks.register<Copy>("copyFdroidReleaseApks") {
+    from(layout.buildDirectory.dir("outputs/apk/fdroid/release")) {
+        include("*.apk")
+        rename { it.replace("encryptedtv-fdroid-", "encryptedtv-") }
+    }
+    into(layout.buildDirectory.dir("outputs/apk/release"))
+}
+
+tasks.matching { it.name == "assembleFdroidRelease" || it.name == "packageFdroidRelease" }.configureEach {
+    finalizedBy(copyFdroidReleaseApks)
+}
+
+android {
+    namespace = "com.encrypteddns.tv"
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
+
+    defaultConfig {
+        applicationId = "com.encrypteddns.tv"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("Boolean", "IS_STORE", "false")
+            buildConfigField("String", "UPDATE_MODE", "\"none\"")
+            buildConfigField("Long", "BUILD_TIME_MS", "0L")
+        }
+        create("store") {
+            dimension = "distribution"
+            buildConfigField("Boolean", "IS_STORE", "true")
+            buildConfigField("String", "UPDATE_MODE", "\"play\"")
+            buildConfigField("Long", "BUILD_TIME_MS", "0L")
+        }
+        create("github") {
+            dimension = "distribution"
+            buildConfigField("Boolean", "IS_STORE", "false")
+            buildConfigField("String", "UPDATE_MODE", "\"github\"")
+            val gitCommitEpochSec = providers.exec {
+                commandLine("git", "log", "-1", "--format=%ct")
+                isIgnoreExitValue = true
+            }.standardOutput.asText.map { it.trim().toLongOrNull() ?: 0L }
+            val buildTimeMs = providers.environmentVariable("SOURCE_DATE_EPOCH")
+                .map { it.trim().toLong() * 1000L }
+                .orElse(gitCommitEpochSec.map { it * 1000L })
+                .get()
+            buildConfigField("Long", "BUILD_TIME_MS", "${buildTimeMs}L")
+        }
+    }
+
+    // Load signing config from key.properties (CI/CD)
+    val keyPropertiesFile = rootProject.file("key.properties")
+    val useReleaseKeystore = keyPropertiesFile.exists()
+
+    if (useReleaseKeystore) {
+        val keyProperties = Properties().apply {
+            load(keyPropertiesFile.inputStream())
+        }
+        signingConfigs {
+            create("release") {
+                val ksPath = keyProperties["storeFile"] as String
+                val ksFile = file(ksPath)
+                storeFile = if (ksFile.exists()) ksFile else rootProject.file(ksPath)
+                storePassword = keyProperties["storePassword"] as String
+                keyAlias = keyProperties["keyAlias"] as String
+                keyPassword = keyProperties["keyPassword"] as String
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            if (useReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    sourceSets {
+        getByName("fdroid").assets.directories += "${rootProject.projectDir}/app/src/fdroid/assets"
+        getByName("github").assets.directories += "${rootProject.projectDir}/app/src/fdroid/assets"
+    }
+
+    val isBuildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+
+    splits {
+        abi {
+            isEnable = !isBuildingBundle
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+        freeCompilerArgs = listOf("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
+    }
+}
+
+// Prebuilt Go tunnel engine (vendored in third_party/)
+dependencies {
+    implementation(files(rootProject.file("third_party/tunnel.aar")))
+
+    // Core Android
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
+
+    // Compose
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material.icons.extended)
+
+    // TV Material
+    implementation(libs.androidx.tv.material)
+    implementation(libs.accompanist.drawablepainter)
+
+    // Lifecycle
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.activity.compose)
+
+    // Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // DataStore
+    implementation(libs.androidx.datastore.preferences)
+
+    // Koin DI
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+
+    // Ktor HTTP client
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+
+    // Logging
+    implementation(libs.timber)
+
+    // Kotlin Serialization
+    implementation(libs.kotlinx.serialization.json)
+
+    // libsu — root shell access for iptables mode
+    implementation(libs.core)
+    implementation(libs.service)
+
+    // Google Play In-App Update (store flavor only)
+    "storeImplementation"(libs.play.app.update)
+    "storeImplementation"(libs.play.app.update.ktx)
+
+    // Align concurrent-futures with Compose ui-test-junit4 (1.13.0) so AGP androidTest
+    // classpath locking does not conflict with transitive 1.1.0 from profileinstaller.
+    constraints {
+        implementation("androidx.concurrent:concurrent-futures:1.2.0")
+    }
+
+    // Testing
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+}

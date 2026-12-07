@@ -1,0 +1,8 @@
+package com.encrypteddns.app.ui.common
+
+data class AppInfoData(
+    val packageName: String,
+    val label: String,
+    val icon: android.graphics.drawable.Drawable,
+    val isSystemApp: Boolean = false
+)

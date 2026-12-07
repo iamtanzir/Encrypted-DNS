@@ -1,0 +1,36 @@
+Encrypted DNS
+=============
+
+This product is a rebranded derivative of an Android DNS filtering application
+originally developed by Nguyen Quang Minh and distributed under the
+GNU General Public License v3.0.
+
+Original work:
+  Copyright (C) Nguyen Quang Minh
+
+Modifications and rebranding:
+  Copyright (C) 2026 Encrypted DNS contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+The full license text is included in the LICENSE file in this repository.
+
+Bundled third-party components
+------------------------------
+- Go tunnel library (gVisor netstack, tun2socks, filter compiler):
+  prebuilt as third_party/tunnel.aar and distributed under the same GPLv3 terms.
+- Filter lists: each list retains the license of its upstream maintainer
+  (StevenBlack, AdGuard, EasyList, ABPindo and others). Lists are downloaded at
+  runtime by the user's choice and are not part of this repository.
+- AndroidX, Jetpack Compose, Koin, OkHttp/Ktor, Room and other libraries are
+  distributed under the Apache License 2.0.
