@@ -24,9 +24,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -44,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -125,10 +126,9 @@ fun AboutScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        painter = painterResource(R.drawable.ic_app_logo),
                         contentDescription = null,
-                        modifier = Modifier.size(44.dp),
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                        modifier = Modifier.size(64.dp)
                     )
                 }
             }
@@ -225,7 +225,17 @@ fun AboutScreen(
                                 tint = Color(0xFF059669),
                                 title = stringResource(R.string.about_website),
                                 onClick = {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/iamtanzir/Encrypted-DNS".toUri()))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://iamtanzir.github.io/".toUri()))
+                                }
+                            )
+                        )
+                        add(
+                            LinkConfig(
+                                icon = Icons.Filled.Favorite,
+                                tint = Color(0xFFE11D48),
+                                title = stringResource(R.string.about_support),
+                                onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, com.encrypteddns.app.utils.SupportIntentHelper.GITHUB_SPONSORS_URL.toUri()))
                                 }
                             )
                         )
@@ -254,11 +264,21 @@ fun AboutScreen(
                         )
                         add(
                             LinkConfig(
+                                icon = Icons.Filled.Share,
+                                tint = Color(0xFF111111),
+                                title = stringResource(R.string.about_twitter),
+                                onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://x.com/tanzir786".toUri()))
+                                }
+                            )
+                        )
+                        add(
+                            LinkConfig(
                                 icon = Icons.Filled.Gavel,
                                 tint = Color(0xFF64748B),
                                 title = stringResource(R.string.about_licenses),
                                 onClick = {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/iamtanzir/Encrypted-DNS?tab=GPL-3.0-1-ov-file".toUri()))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/iamtanzir/Encrypted-DNS/blob/main/LICENSE".toUri()))
                                 }
                             )
                         )

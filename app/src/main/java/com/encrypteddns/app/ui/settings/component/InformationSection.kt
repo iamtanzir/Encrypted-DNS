@@ -127,7 +127,7 @@ fun InformationSection(
                 title = stringResource(R.string.settings_sponsor),
                 desc = stringResource(R.string.settings_sponsor_desc),
                 onClick = {
-                    val uri = "https://github.com/sponsors/iamtanzir".toUri()
+                    val uri = com.encrypteddns.app.utils.SupportIntentHelper.GITHUB_SPONSORS_URL.toUri()
                     context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                 }
             )
