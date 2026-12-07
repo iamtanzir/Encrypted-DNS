@@ -27,6 +27,9 @@ The full license text is included in the LICENSE file in this repository.
 
 Bundled third-party components
 ------------------------------
+- Launcher artwork: "Technology security shield logo" from Vecteezy
+  (https://static.vecteezy.com/system/resources/previews/022/347/555/non_2x/technology-security-shield-logo-3d-icon-of-lock-vpn-symbol-digital-authentication-and-proxy-server-connection-illustration-virtual-private-network-password-protection-free-vector.jpg),
+  used under the Vecteezy free license and restyled as a glassmorphism mark.
 - Go tunnel library (gVisor netstack, tun2socks, filter compiler):
   prebuilt as third_party/tunnel.aar and distributed under the same GPLv3 terms.
 - Filter lists: each list retains the license of its upstream maintainer
