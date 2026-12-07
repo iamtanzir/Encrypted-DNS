@@ -1,5 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%">
-  <!-- Encrypted DNS mark: green shield outline with a check/tick, transparent background -->
+  <defs>
+    <linearGradient id="shieldGrad" x1="0.05" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#63FFA8"/>
+      <stop offset="0.45" stop-color="#00E676"/>
+      <stop offset="1" stop-color="#009E57"/>
+    </linearGradient>
+    <linearGradient id="lockBody" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FF6A57"/>
+      <stop offset="0.55" stop-color="#F8241C"/>
+      <stop offset="1" stop-color="#C40E13"/>
+    </linearGradient>
+    <linearGradient id="shackle" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#FF7A66"/>
+      <stop offset="0.55" stop-color="#EE1B16"/>
+      <stop offset="1" stop-color="#A50B11"/>
+    </linearGradient>
+    <linearGradient id="lockShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E060B" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5E060B" stop-opacity="0.38"/>
+    </linearGradient>
+    <clipPath id="bodyClip">
+      <rect x="362" y="500" width="300" height="220" rx="36"/>
+    </clipPath>
+    <filter id="blur6" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="blur14" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="blur24" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" fill="#000000"/>
+
+  <!-- Encrypted DNS mark: 3D green shield outline, red padlock centred, transparent background -->
   <path d="M 512 140
     C 602 192 702 224 814 242
     C 832 245 844 256 844 274
@@ -9,7 +45,56 @@
     L 180 274
     C 180 256 192 245 210 242
     C 322 224 422 192 512 140 Z"
-    fill="none" stroke="#00E676" stroke-width="40" stroke-linejoin="round"/>
-  <path d="M 428 530 L 504 614 L 648 478"
-    fill="none" stroke="#00E676" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    fill="none" stroke="#00E676" stroke-width="44" stroke-linejoin="round" opacity="0.14" filter="url(#blur24)"/>
+  <path d="M 512 140
+    C 602 192 702 224 814 242
+    C 832 245 844 256 844 274
+    L 844 472
+    C 844 652 732 792 512 894
+    C 292 792 180 652 180 472
+    L 180 274
+    C 180 256 192 245 210 242
+    C 322 224 422 192 512 140 Z"
+    fill="none" stroke="#00522B" stroke-width="40" stroke-linejoin="round" opacity="0.8" transform="translate(12 16)"/>
+  <path d="M 512 140
+    C 602 192 702 224 814 242
+    C 832 245 844 256 844 274
+    L 844 472
+    C 844 652 732 792 512 894
+    C 292 792 180 652 180 472
+    L 180 274
+    C 180 256 192 245 210 242
+    C 322 224 422 192 512 140 Z"
+    fill="none" stroke="#00A653" stroke-width="40" stroke-linejoin="round" opacity="0.75" transform="translate(6 8)"/>
+  <path d="M 512 140
+    C 602 192 702 224 814 242
+    C 832 245 844 256 844 274
+    L 844 472
+    C 844 652 732 792 512 894
+    C 292 792 180 652 180 472
+    L 180 274
+    C 180 256 192 245 210 242
+    C 322 224 422 192 512 140 Z"
+    fill="none" stroke="url(#shieldGrad)" stroke-width="40" stroke-linejoin="round"/>
+  <path d="M 252 270 C 340 244 420 214 478 182"
+        fill="none" stroke="#EFFFF6" stroke-width="13" stroke-linecap="round" opacity="0.35" filter="url(#blur6)"/>
+
+  <!-- padlock -->
+  <g transform="translate(0 -30)">
+    <g opacity="0.5" filter="url(#blur14)" transform="translate(0 16)">
+      <path d="M 407 530 L 407 445 A 105 105 0 0 1 617 445 L 617 530"
+            fill="none" stroke="#000000" stroke-width="46" stroke-linecap="round"/>
+      <rect x="362" y="500" width="300" height="220" rx="36" fill="#000000"/>
+    </g>
+    <path d="M 407 530 L 407 445 A 105 105 0 0 1 617 445 L 617 530"
+          fill="none" stroke="url(#shackle)" stroke-width="46" stroke-linecap="round"/>
+    <rect x="362" y="500" width="300" height="220" rx="36" fill="url(#lockBody)" stroke="#FF8A7A" stroke-width="4"/>
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="452" cy="522" rx="155" ry="80" fill="#FFFFFF" opacity="0.30"/>
+      <rect x="362" y="616" width="300" height="104" fill="url(#lockShade)"/>
+      <path d="M 398 514 L 626 514" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+    </g>
+    <circle cx="512" cy="585" r="30" fill="#FFFFFF"/>
+    <path d="M 493 603 L 531 603 L 540 678 Q 512 690 484 678 Z" fill="#FFFFFF"/>
+  </g>
 </svg>
