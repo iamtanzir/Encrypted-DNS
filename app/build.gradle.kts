@@ -149,8 +149,9 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = true
-        // Existing findings live in the baseline; anything new fails the build.
+        // Full lint runs as a separate task; don't block local release builds with it.
+        checkReleaseBuilds = false
+        // Existing findings live in the baseline; anything new fails `lint`.
         // Regenerate with ./gradlew :app:updateLintBaseline after fixing baselined issues.
         baseline = file("lint-baseline.xml")
         error += setOf(
