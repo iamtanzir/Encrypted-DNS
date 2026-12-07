@@ -235,7 +235,7 @@ fun AboutScreen(
                                 tint = Color(0xFFE11D48),
                                 title = stringResource(R.string.about_support),
                                 onClick = {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, com.encrypteddns.app.utils.SupportIntentHelper.GITHUB_SPONSORS_URL.toUri()))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, com.encrypteddns.app.utils.SupportIntentHelper.SUPPORT_DEVELOPER_URL.toUri()))
                                 }
                             )
                         )

@@ -10,7 +10,7 @@
     <string name="about_privacy_policy">Privacy Policy</string>
     <string name="about_contact">Contact Us</string>
     <string name="about_licenses">Open Source Licenses</string>
-    <string name="about_support">Support on GitHub Sponsors</string>
+    <string name="about_support">Support Developer</string>
     <string name="about_twitter">Follow on X (@tanzir786)</string>
     <string name="about_no_data">🔒 This app does not collect any personal data</string>
     <string name="settings_language">Language</string>
@@ -223,8 +223,8 @@
     <string name="settings_home_tips">Home screen tips</string>
     <string name="settings_home_tips_desc">Show helpful tips and feature suggestions on the Home screen</string>
     <string name="settings_firewall">Firewall</string>
-    <string name="settings_sponsor">Support Us</string>
-    <string name="settings_sponsor_desc">Support Encrypted DNS development on GitHub Sponsors</string>
+    <string name="settings_sponsor">Support Developer</string>
+    <string name="settings_sponsor_desc">Support the developer at supportkori.com</string>
     <string name="settings_community">Community</string>
     <string name="settings_reddit" translatable="false">Reddit</string>
     <string name="settings_reddit_desc">Join our community on Reddit</string>

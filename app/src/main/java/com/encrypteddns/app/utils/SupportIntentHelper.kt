@@ -17,7 +17,7 @@ object SupportIntentHelper {
     const val TELEGRAM_URL = "https://t.me/encrypteddns_android_chat"
     const val TELEGRAM_CHANNEL_URL = "https://t.me/encrypteddns_android"
     const val GITHUB_ISSUES_URL = "https://github.com/iamtanzir/Encrypted-DNS/issues/new"
-    const val GITHUB_SPONSORS_URL = "https://github.com/sponsors/iamtanzir"
+    const val SUPPORT_DEVELOPER_URL = "https://www.supportkori.com/tanzirahmed"
     const val SUPPORT_EMAIL = "tanzir.iu@gmail.com"
 
     fun buildDiagnosticInfo(errorInfo: SupportErrorInfo): String = buildString {
