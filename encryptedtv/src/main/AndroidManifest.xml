@@ -19,7 +19,7 @@
 
     <application
         android:name=".EncryptedDnsTvApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:banner="@drawable/banner"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"

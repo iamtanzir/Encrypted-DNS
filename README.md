@@ -110,6 +110,28 @@ Because this is a GPLv3 application, the complete corresponding source is publis
 
 ---
 
+## Originality and licensing note
+
+Ideas themselves are not copyrightable. DNS filtering, VPN-based routing, trie/bloom
+matching and similar techniques are general software concepts used by many independent
+projects, and two programs solving the same problem can legitimately arrive at similar
+approaches, architecture, or idiomatic Android/Kotlin patterns. Resemblance of concepts
+or of commonplace techniques does not, by itself, imply copying.
+
+This project is released under the GPLv3. Where it builds on GPL-licensed work, that
+lineage is credited in the Credits section below and in [NOTICE](NOTICE), and the license
+is complied with in full — including publishing the complete corresponding source. No
+proprietary code is included, and third-party components are listed in NOTICE under
+their own licenses.
+
+The "Encrypted DNS" name and logo are this project's own branding and are not affiliated
+with any upstream project.
+
+If you believe any part of this repository infringes your rights, please contact the
+maintainer with specifics so the matter can be reviewed and corrected promptly.
+
+---
+
 ## Credits
 
 - Design and Code Inspired by **NQM** — thank you for releasing it under the GPL.
