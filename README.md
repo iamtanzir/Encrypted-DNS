@@ -112,7 +112,7 @@ Because this is a GPLv3 application, the complete corresponding source is publis
 
 ## Credits
 
-- Original application design and code: **Nguyen Quang Minh** — thank you for releasing it under the GPL.
+- Design and Code Inspired by **NQM** — thank you for releasing it under the GPL.
 - Built with [Jetpack Compose](https://developer.android.com/jetpack/compose), [Koin](https://insert-koin.io/),
   [Compose Destinations](https://github.com/raamcosta/compose-destinations) and a Go-based tunnel
   (gVisor netstack, tun2socks).
