@@ -52,14 +52,49 @@ class GitHubTvUpdateController(
         _state.value = UpdateState.Checking
         val releases = runCatching {
             withContext(Dispatchers.IO) {
+                val cacheFile = releasesCacheFile()
+                val etagFile = releasesETagFile()
+                val cachedBody = cacheFile?.takeIf { it.exists() }
+                    ?.let { runCatching { it.readText() }.getOrDefault("") }
+                    .orEmpty()
+                val cachedEtag = etagFile?.takeIf { it.exists() }
+                    ?.let { runCatching { it.readText().trim() }.getOrDefault("") }
+                    .orEmpty()
+
                 val response = httpClient.get(RELEASES_API_URL) {
                     header(HttpHeaders.Accept, "application/vnd.github+json")
                     header(HttpHeaders.UserAgent, "Encrypted DNS-TV/${BuildConfig.VERSION_NAME}")
+                    if (cachedEtag.isNotBlank()) {
+                        header(HttpHeaders.IfNoneMatch, cachedEtag)
+                    }
                 }
-                if (!response.status.isSuccess()) {
-                    error("GitHub API returned HTTP ${response.status.value}")
+                when {
+                    response.status.value == 304 && cachedBody.isNotBlank() -> {
+                        json.decodeFromString<List<GitHubRelease>>(cachedBody)
+                    }
+                    response.status.isSuccess() -> {
+                        val body = response.bodyAsText()
+                        val etag = response.headers[HttpHeaders.ETag].orEmpty()
+                        if (etag.isNotBlank()) {
+                            runCatching { etagFile?.writeText(etag) }
+                        }
+                        if (body.isNotBlank()) {
+                            runCatching { cacheFile?.writeText(body) }
+                        }
+                        json.decodeFromString<List<GitHubRelease>>(body)
+                    }
+                    (response.status.value == 403 || response.status.value == 429) && cachedBody.isNotBlank() -> {
+                        Timber.w("GitHub API HTTP ${response.status.value}; using cached releases on TV")
+                        json.decodeFromString<List<GitHubRelease>>(cachedBody)
+                    }
+                    else -> error(
+                        rateLimitAwareMessage(
+                            status = response.status.value,
+                            retryAfterSeconds = response.headers[HttpHeaders.RetryAfter],
+                            rateLimitResetEpochSeconds = response.headers["X-RateLimit-Reset"],
+                        )
+                    )
                 }
-                json.decodeFromString<List<GitHubRelease>>(response.bodyAsText())
             }
         }.getOrElse { error ->
             Timber.w(error, "GitHub update check failed on TV")
@@ -265,6 +300,37 @@ class GitHubTvUpdateController(
 
     private fun updatesDir(): File = File(context.cacheDir, "updates")
 
+    private fun releasesCacheFile(): File? =
+        runCatching { File(context.cacheDir, RELEASES_CACHE_FILE) }.getOrNull()
+
+    private fun releasesETagFile(): File? =
+        runCatching { File(context.cacheDir, RELEASES_ETAG_FILE) }.getOrNull()
+
+    private fun rateLimitAwareMessage(
+        status: Int,
+        retryAfterSeconds: String?,
+        rateLimitResetEpochSeconds: String?,
+    ): String {
+        if (status != 403 && status != 429) {
+            return "GitHub API returned HTTP $status"
+        }
+        val retrySeconds = retryAfterSeconds?.toLongOrNull()
+        val resetSeconds = rateLimitResetEpochSeconds?.toLongOrNull()
+        val waitMinutes = when {
+            retrySeconds != null && retrySeconds > 0 -> (retrySeconds + 59) / 60
+            resetSeconds != null ->
+                (((resetSeconds * 1000L) - System.currentTimeMillis()) / 60_000L).coerceIn(1L, 60L)
+            else -> null
+        }
+        return if (waitMinutes != null) {
+            "GitHub is rate-limiting update checks right now (HTTP $status). " +
+                "Please try again in about $waitMinutes minute(s)."
+        } else {
+            "GitHub is rate-limiting update checks right now (HTTP $status). " +
+                "Please try again in a few minutes."
+        }
+    }
+
     private fun cachedApkFile(dir: File, info: UpdateInfo): File {
         val safeTag = info.tagName.replace(SAFE_TAG_REGEX, "_")
         return File(dir, "${safeTag}__${info.assetName}")
@@ -297,6 +363,8 @@ class GitHubTvUpdateController(
         private val SAFE_TAG_REGEX = Regex("[^a-zA-Z0-9._-]")
         private const val RELEASES_API_URL =
             "https://api.github.com/repos/iamtanzir/Encrypted-DNS/releases?per_page=20"
+        private const val RELEASES_CACHE_FILE = "github_releases_cache.json"
+        private const val RELEASES_ETAG_FILE = "github_releases_cache.etag"
         private const val AUTO_CHECK_COOLDOWN_MS = 6L * 60 * 60 * 1000L
     }
 }
