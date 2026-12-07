@@ -12,7 +12,7 @@
 
 - **Two routing modes** — system-wide blocking through Android `VpnService` (no root) or a root proxy using `iptables` redirection.
 - **DNS filtering engine** — every query is matched against compressed Trie/Bloom filters in memory, so blocking is instant and offline.
-- **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS and DNSCrypt resolvers, with automatic fallback.
+- **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS, DNS-over-QUIC and Oblivious DoH resolvers, with automatic fallback.
 - **HTTPS filtering** — optional userspace TCP/IP stack with per-app MITM for browsers, cosmetic CSS and JS scriptlet injection.
 - **Filter management** — many built-in lists (StevenBlack, AdGuard DNS, EasyList and more), region-aware defaults, and custom filter URLs compiled on-device.
 - **Scheduled updates** — refresh filter lists every 6 / 12 / 24 / 48 hours.
@@ -23,7 +23,7 @@
 - **Quick Settings tile & home screen widget** — toggle protection without opening the app.
 - **Backup & restore** — export and import all settings.
 - **Material 3 theming** — dark / light / system, Material You dynamic color and 7 accent colors.
-- **Multi-language** — English, Bengali, Vietnamese, Japanese, Korean, Chinese, Thai, Spanish and more.
+- **Multi-language** — English, Vietnamese, Japanese, Korean, Chinese, Thai, Spanish, French, German, Russian and more.
 - **Auto-start on boot** and auto-reconnect.
 
 Everything runs locally. No analytics, no ads, no accounts.
