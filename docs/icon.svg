@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%">
+  <defs>
+    <linearGradient id="outer" x1="0.05" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="0.42" stop-color="#DFFFE9" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#39D353" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0.24" stop-color="#E4FFF0" stop-opacity="0.11"/>
+      <stop offset="0.60" stop-color="#39D353" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#12813C" stop-opacity="0.11"/>
+    </linearGradient>
+    <radialGradient id="gloss" cx="0.30" cy="0.18" r="0.78">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="streak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.38" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lockBody" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FF7A6B"/>
+      <stop offset="0.52" stop-color="#F8302A"/>
+      <stop offset="1" stop-color="#C1111B"/>
+    </linearGradient>
+    <linearGradient id="lockBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7F0D12" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7F0D12" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="shackle" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#FF6B5E"/>
+      <stop offset="0.5" stop-color="#D92323"/>
+      <stop offset="1" stop-color="#7A0C12"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#8CF7B0" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#12813C" stop-opacity="0.60"/>
+    </linearGradient>
+    <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.55" stop-color="#0A3A20" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0A3A20" stop-opacity="0.16"/>
+    </linearGradient>
+    <radialGradient id="cyanGlow" cx="0.5" cy="0.92" r="0.6">
+      <stop offset="0" stop-color="#7CFFB0" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7CFFB0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft24" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="soft40" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="40"/>
+    </filter>
+    <filter id="soft10" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="blur58" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="58"/>
+    </filter>
+    <filter id="lockShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+
+    <path id="shield" d="M 512 96
+      C 600 96 680 112 744 130
+      C 812 150 858 186 858 244
+      L 858 472
+      C 858 652 748 808 512 946
+      C 276 808 166 652 166 472
+      L 166 244
+      C 166 186 212 150 280 130
+      C 344 112 424 96 512 96 Z"/>
+    <path id="panel" d="M 512 96
+      C 600 96 680 112 744 130
+      C 812 150 858 186 858 244
+      L 858 472
+      C 858 652 748 808 512 946
+      C 276 808 166 652 166 472
+      L 166 244
+      C 166 186 212 150 280 130
+      C 344 112 424 96 512 96 Z"
+      transform="translate(0 -13) translate(512 512) scale(0.862) translate(-512 -512)"/>
+    <clipPath id="panelClip">
+      <use href="#panel"/>
+    </clipPath>
+    <clipPath id="bodyClip">
+      <rect x="374" y="358" width="276" height="232" rx="36"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(0 -9)">
+    <!-- 3D back plate: soft transparent shadow only -->
+    <use href="#shield" transform="translate(8 16)" fill="#06200F" opacity="0.16"/>
+
+    <!-- outer shell: transparent glass -->
+    <use href="#shield" fill="url(#outer)"/>
+    <use href="#shield" fill="none" stroke="url(#rim)" stroke-width="10" opacity="0.95"/>
+
+    <!-- inner glass panel -->
+    <use href="#panel" fill="url(#inner)"/>
+
+    <g clip-path="url(#panelClip)">
+      <circle cx="352" cy="300" r="250" fill="#B8FFD4" opacity="0.16" filter="url(#blur58)"/>
+      <circle cx="712" cy="420" r="210" fill="#39D353" opacity="0.14" filter="url(#blur58)"/>
+      <circle cx="470" cy="790" r="230" fill="#FF6B5E" opacity="0.12" filter="url(#blur58)"/>
+      <ellipse cx="380" cy="300" rx="360" ry="250" fill="url(#gloss)" opacity="0.45"/>
+      <g transform="rotate(-24 512 420)">
+        <ellipse cx="470" cy="300" rx="330" ry="92" fill="url(#streak)" opacity="0.35" filter="url(#soft10)"/>
+      </g>
+      <rect x="120" y="120" width="800" height="860" fill="url(#bottomShade)"/>
+      <rect x="120" y="120" width="800" height="860" fill="url(#cyanGlow)"/>
+    </g>
+
+    <!-- panel edge light -->
+    <use href="#panel" fill="none" stroke="url(#rim)" stroke-width="5" opacity="0.85"/>
+    <path d="M 196 292 C 206 208 250 170 320 150 C 388 131 456 118 512 118"
+          fill="none" stroke="#EEFFF6" stroke-width="9" stroke-linecap="round" opacity="0.55" filter="url(#soft10)"/>
+
+    <!-- padlock, centred on the shield -->
+    <g transform="translate(512 483) scale(1.06) translate(-512 -420)">
+    <ellipse cx="512" cy="566" rx="160" ry="40" fill="#7A0C12" opacity="0.20" filter="url(#lockShadow)"/>
+
+    <path d="M 436 392 L 436 326 A 76 76 0 0 1 588 326 L 588 392"
+          fill="none" stroke="url(#shackle)" stroke-width="48" stroke-linecap="round"/>
+    <path d="M 446 340 A 66 66 0 0 1 562 300"
+          fill="none" stroke="#FFC9C2" stroke-width="9" stroke-linecap="round" opacity="0.60"/>
+
+    <rect x="374" y="358" width="276" height="232" rx="36" fill="url(#lockBody)"/>
+    <rect x="374" y="358" width="276" height="232" rx="36" fill="none" stroke="#FF9D94" stroke-width="4"/>
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="462" cy="384" rx="160" ry="84" fill="#FFFFFF" opacity="0.65" filter="url(#soft10)"/>
+      <rect x="374" y="486" width="276" height="104" fill="url(#lockBottom)"/>
+    </g>
+    <rect x="380" y="364" width="264" height="220" rx="30" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.55"/>
+
+    <!-- keyhole -->
+    <circle cx="512" cy="424" r="32" fill="#FFFFFF"/>
+    <path d="M 493 442 L 531 442 L 540 522 Q 512 534 484 522 Z" fill="#FFFFFF"/>
+    <circle cx="505" cy="416" r="7" fill="#FFB3AB" opacity="0.50"/>
+    </g>
+  </g>
+</svg>
