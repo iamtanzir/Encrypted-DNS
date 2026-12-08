@@ -52,6 +52,7 @@ import com.encrypteddns.app.ui.data.BottomBarScreen
 import com.encrypteddns.app.ui.data.BrowserKey
 import com.encrypteddns.app.ui.data.ElementRulesKey
 import com.encrypteddns.app.ui.data.DnsProviderKey
+import com.encrypteddns.app.ui.data.PrivateDnsKey
 import com.encrypteddns.app.ui.data.DomainRulesKey
 import com.encrypteddns.app.ui.data.FilterDetailKey
 import com.encrypteddns.app.ui.data.FilterOverlapKey
@@ -80,6 +81,7 @@ import com.encrypteddns.app.ui.data.TailscaleKey
 import com.encrypteddns.app.ui.tailscale.TailscaleScreen
 import com.encrypteddns.app.ui.proxyvpn.edit.ProxyEditScreen
 import com.encrypteddns.app.ui.dnsprovider.DnsProviderScreen
+import com.encrypteddns.app.ui.privatedns.PrivateDnsScreen
 import com.encrypteddns.app.ui.domainrules.DomainRulesScreen
 import com.encrypteddns.app.ui.filter.FilterSetupScreen
 import com.encrypteddns.app.ui.filter.detail.FilterDetailScreen
@@ -210,6 +212,7 @@ fun HomeApp(
                     is HttpsSettingsKey -> SettingsDetailPane.HTTPS_SETTINGS
                     is HttpsSkippedDomainsKey -> SettingsDetailPane.HTTPS_SKIPPED_DOMAINS
                     is DnsProviderKey -> SettingsDetailPane.DNS_PROVIDER
+                    is PrivateDnsKey -> SettingsDetailPane.PRIVATE_DNS
                     is GeoIpKey -> SettingsDetailPane.GEO_IP
                     else -> null
                 }
@@ -395,6 +398,10 @@ fun HomeApp(
                             showBottomBar = false
                             settingsStack.add(DnsProviderKey)
                         },
+                        onNavigateToPrivateDns = {
+                            showBottomBar = false
+                            settingsStack.add(PrivateDnsKey)
+                        },
                         onNavigateToGeoIp = {
                             showBottomBar = false
                             settingsStack.add(GeoIpKey)
@@ -479,6 +486,13 @@ fun HomeApp(
                 }
                 entry<DnsProviderKey> {
                     DnsProviderScreen(
+                        onNavigateBack = {
+                            safePop(currentBackStack)
+                        }
+                    )
+                }
+                entry<PrivateDnsKey> {
+                    PrivateDnsScreen(
                         onNavigateBack = {
                             safePop(currentBackStack)
                         }

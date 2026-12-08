@@ -22,11 +22,13 @@ fun ProtectionSection(
     youtubeRestrictedMode: Boolean,
     dnsResponseType: String,
     upstreamDNS: String,
+    privateDnsStatus: String,
     onSetAutoReconnect: (Boolean) -> Unit,
     onSetSafeSearchEnabled: (Boolean) -> Unit,
     onSetYoutubeRestrictedMode: (Boolean) -> Unit,
     onShowDnsResponseTypeDialog: () -> Unit,
     onNavigateToDNSProvider: () -> Unit,
+    onNavigateToPrivateDns: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
@@ -51,7 +53,19 @@ fun ProtectionSection(
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
-                // 2. DNS Response Type
+                // 2. Private DNS (Android-style DoT hostname + verified provider list)
+                SettingItem(
+                    iconPainter = painterResource(R.drawable.ic_settings_https),
+                    iconTint = Color(0xFF0284C7),
+                    title = stringResource(R.string.settings_private_dns),
+                    desc = stringResource(R.string.settings_private_dns_desc),
+                    statusValue = privateDnsStatus,
+                    onClick = onNavigateToPrivateDns
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+
+                // 3. DNS Response Type
                 SettingItem(
                     iconPainter = painterResource(R.drawable.ic_settings_block_mode),
                     iconTint = Color(0xFFEA580C),

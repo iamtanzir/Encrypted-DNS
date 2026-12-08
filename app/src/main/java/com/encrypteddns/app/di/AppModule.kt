@@ -9,6 +9,7 @@ import com.encrypteddns.app.data.remote.api.CustomFilterApi
 import com.encrypteddns.app.data.repository.CustomFilterManager
 import com.encrypteddns.app.data.repository.FilterListRepository
 import com.encrypteddns.app.ui.dnsprovider.DnsProviderViewModel
+import com.encrypteddns.app.ui.privatedns.PrivateDnsViewModel
 import com.encrypteddns.app.ui.filter.detail.FilterDetailViewModel
 import com.encrypteddns.app.ui.filter.overlap.FilterOverlapViewModel
 import com.encrypteddns.app.ui.filter.FilterSetupViewModel
@@ -212,6 +213,12 @@ val appModule = module {
     }
     viewModel {
         DnsProviderViewModel(
+            appPrefs = get(),
+            application = androidApplication()
+        )
+    }
+    viewModel {
+        PrivateDnsViewModel(
             appPrefs = get(),
             application = androidApplication()
         )

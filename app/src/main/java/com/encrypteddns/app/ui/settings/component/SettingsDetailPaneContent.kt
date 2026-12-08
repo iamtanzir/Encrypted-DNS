@@ -15,6 +15,7 @@ import com.encrypteddns.app.ui.httpsfiltering.HttpsDebugLogsScreen
 import com.encrypteddns.app.ui.httpsfiltering.HttpsFilteringScreen
 import com.encrypteddns.app.ui.httpsfiltering.HttpsFilteringSettingsScreen
 import com.encrypteddns.app.ui.httpsfiltering.HttpsSkippedDomainsScreen
+import com.encrypteddns.app.ui.privatedns.PrivateDnsScreen
 import com.encrypteddns.app.ui.settings.SettingsDetailPane
 import com.encrypteddns.app.ui.settings.SettingsViewModel
 import com.encrypteddns.app.ui.settings.geoip.GeoIpScreen
@@ -38,6 +39,10 @@ fun SettingsDetailPaneContent(
 ) {
     when (activeDetailPane) {
         SettingsDetailPane.DNS_PROVIDER -> DnsProviderScreen(
+            showBackButton = false,
+            onNavigateBack = {}
+        )
+        SettingsDetailPane.PRIVATE_DNS -> PrivateDnsScreen(
             showBackButton = false,
             onNavigateBack = {}
         )

@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.encrypteddns.app.BuildConfig
 import com.encrypteddns.app.R
 import com.encrypteddns.app.data.datastore.AppPreferences
+import com.encrypteddns.app.data.entities.PrivateDnsMode
 import com.encrypteddns.app.ui.about.AboutScreen
 import com.encrypteddns.app.ui.appearance.AppearanceLanguageScreen
 import com.encrypteddns.app.ui.appearance.AppearanceNavigationScreen
@@ -98,6 +99,7 @@ fun SettingsScreen(
     onNavigateToHttpsSettings: () -> Unit = { },
     onNavigateToCertWizard: () -> Unit = { },
     onNavigateToDNSProvider: () -> Unit = { },
+    onNavigateToPrivateDns: () -> Unit = { },
     onNavigateToGeoIp: () -> Unit = { },
     onNavigateToFilterSetup: () -> Unit = { },
     hasVpnInBottomBar: Boolean = false,
@@ -124,6 +126,14 @@ fun SettingsScreen(
     val milestoneNotificationsEnabled by viewModel.milestoneNotificationsEnabled.collectAsStateWithLifecycle()
     val homeTipsEnabled by viewModel.homeTipsEnabled.collectAsStateWithLifecycle()
     val upstreamDNS by viewModel.upstreamDns.collectAsStateWithLifecycle()
+    val privateDnsMode by viewModel.privateDnsMode.collectAsStateWithLifecycle()
+    val privateDnsHost by viewModel.privateDnsHost.collectAsStateWithLifecycle()
+    val privateDnsStatus = when (privateDnsMode) {
+        PrivateDnsMode.OFF -> stringResource(R.string.private_dns_mode_off)
+        PrivateDnsMode.AUTOMATIC -> stringResource(R.string.private_dns_mode_automatic)
+        PrivateDnsMode.HOSTNAME -> privateDnsHost
+        PrivateDnsMode.CUSTOM -> stringResource(R.string.private_dns_mode_custom)
+    }
     val logRetentionDays by viewModel.logRetentionDays.collectAsStateWithLifecycle()
     val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
 
@@ -198,6 +208,11 @@ fun SettingsScreen(
                         onNavigateToDNSProvider = {
                             if (isListDetail) activeDetailPane = SettingsDetailPane.DNS_PROVIDER
                             else onNavigateToDNSProvider()
+                        },
+                        privateDnsStatus = privateDnsStatus,
+                        onNavigateToPrivateDns = {
+                            if (isListDetail) activeDetailPane = SettingsDetailPane.PRIVATE_DNS
+                            else onNavigateToPrivateDns()
                         }
                     )
 

@@ -26,6 +26,9 @@ data object FireWallKey : NavKey
 data object DnsProviderKey : NavKey
 
 @Serializable
+data object PrivateDnsKey : NavKey
+
+@Serializable
 data object SettingsKey : NavKey
 
 @Serializable

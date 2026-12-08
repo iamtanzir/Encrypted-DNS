@@ -2,6 +2,7 @@ package com.encrypteddns.app.ui.settings
 
 enum class SettingsDetailPane {
     DNS_PROVIDER,
+    PRIVATE_DNS,
     DNS_RESPONSE_TYPE,
     UPDATE_FREQUENCY,
     UPDATE_NOTIFICATION,

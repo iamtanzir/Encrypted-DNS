@@ -18,6 +18,8 @@ import com.encrypteddns.app.data.entities.FilterList
 import com.encrypteddns.app.data.entities.FilterListBackup
 import com.encrypteddns.app.data.entities.FirewallRule
 import com.encrypteddns.app.data.entities.FirewallRuleBackup
+import com.encrypteddns.app.data.entities.PrivateDnsCatalog
+import com.encrypteddns.app.data.entities.PrivateDnsMode
 import com.encrypteddns.app.data.entities.RuleType
 import com.encrypteddns.app.data.entities.SettingsBackup
 import com.encrypteddns.app.data.entities.WhitelistDomain
@@ -150,6 +152,17 @@ class SettingsViewModel(
             com.encrypteddns.app.data.entities.DnsProviders.getById(id ?: "")?.name ?: upstream
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences.DEFAULT_UPSTREAM_DNS)
+
+    /** Raw upstream value (hostname or IP) used by the Private DNS status row. */
+    val privateDnsHost: StateFlow<String> = appPrefs.upstreamDns
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences.DEFAULT_UPSTREAM_DNS)
+
+    val privateDnsMode: StateFlow<PrivateDnsMode> = kotlinx.coroutines.flow.combine(
+        appPrefs.dnsProtocol,
+        appPrefs.upstreamDns
+    ) { protocol, upstream ->
+        PrivateDnsCatalog.modeOf(protocol, upstream)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PrivateDnsMode.OFF)
 
 
     val routingMode: StateFlow<String> = appPrefs.routingMode

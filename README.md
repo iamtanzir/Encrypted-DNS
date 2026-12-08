@@ -13,6 +13,7 @@
 - **Two routing modes** — system-wide blocking through Android `VpnService` (no root) or a root proxy using `iptables` redirection.
 - **DNS filtering engine** — every query is matched against compressed Trie/Bloom filters in memory, so blocking is instant and offline.
 - **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS, DNS-over-QUIC and Oblivious DoH resolvers, with automatic fallback.
+- **Private DNS directory** — an Android Private DNS–style screen (Off / Automatic / provider hostname) with 60+ live-verified DoT resolvers from the public [DNS server list](https://iamtanzir.github.io/DNS-Server-List/), searchable and filterable.
 - **HTTPS filtering** — optional userspace TCP/IP stack with per-app MITM for browsers, cosmetic CSS and JS scriptlet injection.
 - **Filter management** — many built-in lists (StevenBlack, AdGuard DNS, EasyList and more), region-aware defaults, and custom filter URLs compiled on-device.
 - **Scheduled updates** — refresh filter lists every 6 / 12 / 24 / 48 hours.
@@ -40,6 +41,15 @@ selected. Only DNS metadata is inspected — page content and traffic never leav
 When HTTPS filtering is enabled, a userspace TCP/IP stack terminates the browser's TCP flows, attributes them to
 the owning app UID, and only intercepts flows from apps you selected. Certificate-pinned apps and the curated
 passthrough list bypass interception.
+
+### Private DNS
+
+**Settings → Private DNS** mirrors Android's own Private DNS screen: choose **Off**, **Automatic** (Cloudflare DoT)
+or **Private DNS provider hostname** and type any DoT hostname. Below the mode switch there is a searchable
+directory of 60+ live-verified resolvers from the public [DNS server list](https://iamtanzir.github.io/DNS-Server-List/),
+filterable by *no filtering*, *ad blocking*, *family safe* and *security*. Tapping a DoT row applies that hostname
+inside the app's VPN, so it works without root and without changing the system-wide Private DNS setting. A shortcut
+at the top opens Android's own Private DNS screen if you also want to set it at the OS level.
 
 ---
 
