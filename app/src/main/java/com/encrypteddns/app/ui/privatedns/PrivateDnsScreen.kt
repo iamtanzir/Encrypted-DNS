@@ -1,5 +1,8 @@
 package com.encrypteddns.app.ui.privatedns
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -27,9 +30,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -59,10 +67,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.encrypteddns.app.R
 import com.encrypteddns.app.data.entities.DnsProtocol
-import com.encrypteddns.app.data.entities.PrivateDnsCatalog
 import com.encrypteddns.app.data.entities.PrivateDnsHost
 import com.encrypteddns.app.data.entities.PrivateDnsMode
 import com.encrypteddns.app.data.entities.PrivateDnsProvider
@@ -87,6 +96,10 @@ fun PrivateDnsScreen(
         viewModel.messages.collect { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshSystemState()
     }
 
     DisposableEffect(viewModel) {
@@ -114,12 +127,22 @@ fun PrivateDnsScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { openUrl(context, PrivateDnsCatalog.SOURCE_URL) }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = stringResource(R.string.private_dns_open_source),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                    IconButton(
+                        onClick = viewModel::onRefreshDirectory,
+                        enabled = !state.isRefreshing
+                    ) {
+                        if (state.isRefreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = stringResource(R.string.private_dns_refresh),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             )
@@ -138,6 +161,13 @@ fun PrivateDnsScreen(
             item { IntroCard() }
 
             item {
+                SystemPrivateDnsCard(
+                    system = state.system,
+                    savedHost = state.savedHost
+                )
+            }
+
+            item {
                 ModeCard(
                     state = state,
                     onSelectMode = viewModel::onSelectMode,
@@ -148,7 +178,16 @@ fun PrivateDnsScreen(
 
             item {
                 Spacer(modifier = Modifier.height(2.dp))
-                DirectoryHeader(dotHostCount = state.dotHostCount)
+                DirectoryHeader(
+                    updated = state.updated,
+                    dotHostCount = state.dotHostCount,
+                    isRefreshing = state.isRefreshing,
+                    isTestingAll = state.speed.testingAll,
+                    sortFastest = state.sortFastest,
+                    onRefresh = viewModel::onRefreshDirectory,
+                    onTestAll = viewModel::onTestAllSpeeds,
+                    onSortFastestChange = viewModel::onSortFastestChange
+                )
             }
 
             item {
@@ -189,8 +228,9 @@ fun PrivateDnsScreen(
                 items(state.providers, key = { it.id }) { provider ->
                     ProviderCard(
                         provider = provider,
-                        savedHost = state.savedHost,
-                        onSelectHost = viewModel::onSelectServer
+                        state = state,
+                        onSelectHost = viewModel::onSelectServer,
+                        onTestHost = viewModel::onTestHost
                     )
                 }
             }
@@ -214,6 +254,14 @@ private fun openSystemPrivateDnsSettings(context: android.content.Context) {
         runCatching {
             context.startActivity(Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS))
         }
+    }
+}
+
+private fun copyHostname(context: Context, host: String) {
+    runCatching {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Private DNS hostname", host))
+        Toast.makeText(context, context.getString(R.string.private_dns_copied), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -248,6 +296,76 @@ private fun IntroCard() {
                     color = TextSecondary.copy(alpha = 0.85f)
                 )
                 val context = LocalContext.current
+                TextButton(
+                    onClick = { openSystemPrivateDnsSettings(context) },
+                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.private_dns_open_system),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(13.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SystemPrivateDnsCard(
+    system: SystemPrivateDnsState,
+    savedHost: String?
+) {
+    val context = LocalContext.current
+    val active = system.mode == SystemPrivateDnsMode.HOSTNAME &&
+        savedHost != null &&
+        system.hostname?.equals(savedHost, ignoreCase = true) == true
+
+    SettingsCard {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            SettingIconBadge(
+                painter = painterResource(R.drawable.ic_settings_https),
+                tint = if (active) Color(0xFF059669) else TextSecondary
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.private_dns_system_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = when (system.mode) {
+                        SystemPrivateDnsMode.OFF -> stringResource(R.string.private_dns_system_off)
+                        SystemPrivateDnsMode.AUTOMATIC -> stringResource(R.string.private_dns_system_automatic)
+                        SystemPrivateDnsMode.HOSTNAME -> system.hostname
+                            ?.let { stringResource(R.string.private_dns_system_hostname, it) }
+                            ?: stringResource(R.string.private_dns_system_unknown)
+                        SystemPrivateDnsMode.UNKNOWN -> stringResource(R.string.private_dns_system_unknown)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = if (system.mode == SystemPrivateDnsMode.HOSTNAME) FontFamily.Monospace else null,
+                    color = if (active) Color(0xFF059669) else MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = if (active) {
+                        stringResource(R.string.private_dns_system_active)
+                    } else {
+                        stringResource(R.string.private_dns_system_desc)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextSecondary
+                )
                 TextButton(
                     onClick = { openSystemPrivateDnsSettings(context) },
                     contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)
@@ -385,37 +503,104 @@ private fun ModeRow(
 }
 
 @Composable
-private fun DirectoryHeader(dotHostCount: Int) {
-    val context = LocalContext.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.private_dns_directory_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+private fun DirectoryHeader(
+    updated: String,
+    dotHostCount: Int,
+    isRefreshing: Boolean,
+    isTestingAll: Boolean,
+    sortFastest: Boolean,
+    onRefresh: () -> Unit,
+    onTestAll: () -> Unit,
+    onSortFastestChange: (Boolean) -> Unit
+) {
+    Column {
+        Text(
+            text = stringResource(R.string.private_dns_directory_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = stringResource(R.string.private_dns_directory_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextSecondary
+        )
+        Text(
+            text = stringResource(R.string.private_dns_updated, updated) + " · $dotHostCount DoT",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextSecondary.copy(alpha = 0.8f)
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilledTonalButton(
+                onClick = onTestAll,
+                enabled = !isTestingAll && !isRefreshing
+            ) {
+                if (isTestingAll) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        Icons.Default.Speed,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (isTestingAll) {
+                        stringResource(R.string.private_dns_testing)
+                    } else {
+                        stringResource(R.string.private_dns_test_all)
+                    }
+                )
+            }
+            FilterChip(
+                selected = sortFastest,
+                onClick = { onSortFastestChange(!sortFastest) },
+                label = { Text(stringResource(R.string.private_dns_sort_fastest)) },
+                leadingIcon = if (sortFastest) {
+                    {
+                        Icon(
+                            Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                } else null
             )
-            Text(
-                text = stringResource(R.string.private_dns_directory_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
-            )
-            Text(
-                text = stringResource(R.string.private_dns_updated, PrivateDnsCatalog.UPDATED) +
-                    " · $dotHostCount DoT",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary.copy(alpha = 0.8f)
-            )
+            if (isRefreshing) {
+                Text(
+                    text = stringResource(R.string.private_dns_refreshing),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextSecondary
+                )
+            }
         }
-        TextButton(onClick = { openUrl(context, PrivateDnsCatalog.SOURCE_URL) }) {
-            Text(stringResource(R.string.private_dns_open_source))
-            Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = stringResource(R.string.private_dns_speed_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = TextSecondary.copy(alpha = 0.75f),
+            modifier = Modifier.padding(top = 6.dp)
+        )
+        TextButton(
+            onClick = onRefresh,
+            enabled = !isRefreshing,
+            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+        ) {
             Icon(
-                Icons.AutoMirrored.Filled.OpenInNew,
+                Icons.Default.Refresh,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = stringResource(R.string.private_dns_refresh),
+                style = MaterialTheme.typography.labelMedium
             )
         }
     }
@@ -451,8 +636,9 @@ private fun FilterRow(
 @Composable
 private fun ProviderCard(
     provider: PrivateDnsProvider,
-    savedHost: String?,
-    onSelectHost: (String) -> Unit
+    state: PrivateDnsUiState,
+    onSelectHost: (String) -> Unit,
+    onTestHost: (String) -> Unit
 ) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
     val context = LocalContext.current
@@ -495,8 +681,14 @@ private fun ProviderCard(
                 }
                 HostRow(
                     host = host,
-                    isSelected = savedHost != null && savedHost.equals(host.host, ignoreCase = true),
-                    onSelect = { onSelectHost(host.host) }
+                    isSelected = state.savedHost != null && state.savedHost.equals(host.host, ignoreCase = true),
+                    systemActive = state.isSystemActive(host.host),
+                    latencyMs = state.latencyOf(host.host),
+                    failed = state.hasFailed(host.host),
+                    testing = state.isTesting(host.host),
+                    onSelect = { onSelectHost(host.host) },
+                    onTest = { onTestHost(host.host) },
+                    onCopy = { copyHostname(context, host.host) }
                 )
             }
         }
@@ -507,7 +699,13 @@ private fun ProviderCard(
 private fun HostRow(
     host: PrivateDnsHost,
     isSelected: Boolean,
-    onSelect: () -> Unit
+    systemActive: Boolean,
+    latencyMs: Long?,
+    failed: Boolean,
+    testing: Boolean,
+    onSelect: () -> Unit,
+    onTest: () -> Unit,
+    onCopy: () -> Unit
 ) {
     val selectable = host.supportsDot
 
@@ -522,7 +720,7 @@ private fun HostRow(
                 }
             )
             .then(if (selectable) Modifier.clickable(onClick = onSelect) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 11.dp),
+            .padding(start = 16.dp, end = 4.dp, top = 11.dp, bottom = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -567,17 +765,94 @@ private fun HostRow(
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
 
-        ProtocolBadge(host)
+        Column(horizontalAlignment = Alignment.End) {
+            ProtocolBadge(host)
+            Spacer(modifier = Modifier.height(4.dp))
+            LatencyBadge(
+                latencyMs = latencyMs,
+                failed = failed,
+                testing = testing,
+                enabled = selectable,
+                onClick = onTest
+            )
+            if (systemActive) {
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = stringResource(R.string.private_dns_system_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF059669)
+                )
+            }
+        }
+
+        IconButton(onClick = onCopy) {
+            Icon(
+                Icons.Default.ContentCopy,
+                contentDescription = stringResource(R.string.private_dns_copy_hostname),
+                tint = TextSecondary,
+                modifier = Modifier.size(17.dp)
+            )
+        }
 
         if (isSelected) {
-            Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 Icons.Default.CheckCircle,
                 contentDescription = stringResource(R.string.private_dns_active),
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+    }
+}
+
+@Composable
+private fun LatencyBadge(
+    latencyMs: Long?,
+    failed: Boolean,
+    testing: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val color = when {
+        failed -> MaterialTheme.colorScheme.error
+        latencyMs == null -> TextSecondary
+        latencyMs <= 60 -> Color(0xFF059669)
+        latencyMs <= 150 -> Color(0xFFD97706)
+        else -> Color(0xFFDC2626)
+    }
+    val label = when {
+        testing -> stringResource(R.string.private_dns_latency_testing)
+        failed -> stringResource(R.string.private_dns_latency_fail)
+        latencyMs != null -> stringResource(R.string.private_dns_latency_ms, latencyMs)
+        else -> stringResource(R.string.private_dns_latency_untested)
+    }
+
+    Surface(
+        color = color.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(6.dp),
+        modifier = if (enabled) Modifier.clickable(onClick = onClick) else Modifier
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (testing) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(10.dp),
+                    strokeWidth = 1.5.dp,
+                    color = color
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = color
             )
         }
     }

@@ -1,8 +1,7 @@
 package com.encrypteddns.app.data.entities
 
 /**
- * Snapshot of the live-verified resolver directory published at
- * https://iamtanzir.github.io/DNS-Server-List/ (data/dns-servers.json).
+ * Snapshot of the live-verified resolver directory published upstream.
  *
  * Every endpoint in the upstream list answered a real DNS query when it was
  * verified, which is why this catalogue is safe to offer as one-tap choices.
@@ -39,8 +38,9 @@ enum class PrivateDnsMode { OFF, AUTOMATIC, HOSTNAME, CUSTOM }
 
 object PrivateDnsCatalog {
     const val UPDATED = "2026-11-10"
-    const val SOURCE_URL = "https://iamtanzir.github.io/DNS-Server-List/"
     const val SOURCE_JSON_URL = "https://iamtanzir.github.io/DNS-Server-List/data/dns-servers.json"
+    const val SOURCE_JSON_FALLBACK_URL =
+        "https://raw.githubusercontent.com/iamtanzir/DNS-Server-List/main/data/dns-servers.json"
 
     /** Resolver used by the Android-style "Automatic" mode. */
     const val AUTOMATIC_HOST = "1dot1dot1dot1.cloudflare-dns.com"
@@ -254,6 +254,34 @@ object PrivateDnsCatalog {
                     providerName = "AdGuard DNS",
                     providerWebsite = "https://adguard-dns.com",
                     privacy = "no-log",
+                    host = "family.adguard-dns.com",
+                    label = "Family Protection (new hostname)",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "adult"),
+                    region = "global",
+                    dohUrl = "https://family.adguard-dns.com/dns-query",
+                    ipv4 = listOf("94.140.14.15", "94.140.15.16"),
+                    notes = "Ads + adult; SafeSearch enforced"
+                ),
+                PrivateDnsHost(
+                    providerId = "adguard",
+                    providerName = "AdGuard DNS",
+                    providerWebsite = "https://adguard-dns.com",
+                    privacy = "no-log",
+                    host = "unfiltered.adguard-dns.com",
+                    label = "Non-filtering (new hostname)",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "global",
+                    dohUrl = "https://unfiltered.adguard-dns.com/dns-query",
+                    ipv4 = listOf("94.140.14.140", "94.140.14.141"),
+                    notes = "No blocking"
+                ),
+                PrivateDnsHost(
+                    providerId = "adguard",
+                    providerName = "AdGuard DNS",
+                    providerWebsite = "https://adguard-dns.com",
+                    privacy = "no-log",
                     host = "dns.adguard.com",
                     label = "Legacy hostname (ad-blocking)",
                     protocol = "dot+doh",
@@ -277,14 +305,42 @@ object PrivateDnsCatalog {
                     providerName = "Kahf Guard (KahfDNS)",
                     providerWebsite = "https://kahfguard.com/",
                     privacy = "minimal-log",
+                    host = "low.kahfguard.com",
+                    label = "Low — blocks harmful & inappropriate sites",
+                    protocol = "dot+doh",
+                    filters = listOf("malware", "adult"),
+                    region = "global",
+                    dohUrl = "https://low.kahfguard.com/dns-query",
+                    ipv4 = listOf(),
+                    notes = "Lightest level: known harmful, dangerous and explicitly inappropriate websites. DoT, DoH and DoH3 available."
+                ),
+                PrivateDnsHost(
+                    providerId = "kahfguard",
+                    providerName = "Kahf Guard (KahfDNS)",
+                    providerWebsite = "https://kahfguard.com/",
+                    privacy = "minimal-log",
                     host = "medium.kahfguard.com",
                     label = "Medium — family filter (ads, malware, adult, gambling)",
                     protocol = "dot+doh",
                     filters = listOf("ads", "malware", "adult"),
                     region = "global",
                     dohUrl = "https://medium.kahfguard.com/dns-query",
-                    ipv4 = listOf("142.132.207.231", "157.90.95.113"),
-                    notes = "SafeSearch enforced (www.google.com → forcesafesearch). DoQ and DoH3 also available. Router users can request regional IPs by email."
+                    ipv4 = listOf(),
+                    notes = "Recommended. Everything in Low plus enforced SafeSearch on Google & Bing. DoQ and DoH3 also available."
+                ),
+                PrivateDnsHost(
+                    providerId = "kahfguard",
+                    providerName = "Kahf Guard (KahfDNS)",
+                    providerWebsite = "https://kahfguard.com/",
+                    privacy = "minimal-log",
+                    host = "high.kahfguard.com",
+                    label = "High — strongest filter (YouTube Restricted Mode)",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware", "adult"),
+                    region = "global",
+                    dohUrl = "https://high.kahfguard.com/dns-query",
+                    ipv4 = listOf(),
+                    notes = "Everything in Medium plus YouTube Restricted Mode and comments disabled. Best for children's devices."
                 ),
             )
         ),
@@ -351,6 +407,34 @@ object PrivateDnsCatalog {
                     ipv4 = listOf("76.76.2.3", "76.76.10.3"),
                     notes = "Also blocks TikTok/Instagram/Facebook entirely — use ShortsGuard if you need those apps"
                 ),
+                PrivateDnsHost(
+                    providerId = "controld",
+                    providerName = "ControlD (Free DNS)",
+                    providerWebsite = "https://controld.com",
+                    privacy = "minimal-log",
+                    host = "family.freedns.controld.com",
+                    label = "Family Friendly",
+                    protocol = "dot+doh",
+                    filters = listOf("malware", "ads", "adult"),
+                    region = "global",
+                    dohUrl = "https://freedns.controld.com/family",
+                    ipv4 = listOf("76.76.2.4", "76.76.10.4"),
+                    notes = "Malware, ads and adult content blocked"
+                ),
+                PrivateDnsHost(
+                    providerId = "controld",
+                    providerName = "ControlD (Free DNS)",
+                    providerWebsite = "https://controld.com",
+                    privacy = "minimal-log",
+                    host = "uncensored.freedns.controld.com",
+                    label = "Uncensored",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "global",
+                    dohUrl = "https://freedns.controld.com/uncensored",
+                    ipv4 = listOf("76.76.2.5", "76.76.10.5"),
+                    notes = "No filtering"
+                ),
             )
         ),
         PrivateDnsProvider(
@@ -387,6 +471,62 @@ object PrivateDnsCatalog {
                     dohUrl = "https://adblock.doh.mullvad.net/dns-query",
                     ipv4 = listOf("194.242.2.4", "194.242.2.5"),
                     notes = "Blocks ads & trackers"
+                ),
+                PrivateDnsHost(
+                    providerId = "mullvad",
+                    providerName = "Mullvad DNS",
+                    providerWebsite = "https://mullvad.net/en/help/dns",
+                    privacy = "no-log",
+                    host = "base.dns.mullvad.net",
+                    label = "Base — ads, trackers & malware",
+                    protocol = "dot",
+                    filters = listOf("ads", "malware"),
+                    region = "global",
+                    dohUrl = null,
+                    ipv4 = listOf("194.242.2.4"),
+                    notes = "Blocks ads, trackers and malware"
+                ),
+                PrivateDnsHost(
+                    providerId = "mullvad",
+                    providerName = "Mullvad DNS",
+                    providerWebsite = "https://mullvad.net/en/help/dns",
+                    privacy = "no-log",
+                    host = "extended.dns.mullvad.net",
+                    label = "Extended — base + adult, gambling, social",
+                    protocol = "dot",
+                    filters = listOf("ads", "malware", "adult", "social"),
+                    region = "global",
+                    dohUrl = null,
+                    ipv4 = listOf("194.242.2.5"),
+                    notes = "Adds adult, gambling and social media blocking"
+                ),
+                PrivateDnsHost(
+                    providerId = "mullvad",
+                    providerName = "Mullvad DNS",
+                    providerWebsite = "https://mullvad.net/en/help/dns",
+                    privacy = "no-log",
+                    host = "family.dns.mullvad.net",
+                    label = "Family — extended + SafeSearch",
+                    protocol = "dot",
+                    filters = listOf("ads", "malware", "adult", "social"),
+                    region = "global",
+                    dohUrl = null,
+                    ipv4 = listOf("194.242.2.6"),
+                    notes = "Extended filtering plus SafeSearch enforcement"
+                ),
+                PrivateDnsHost(
+                    providerId = "mullvad",
+                    providerName = "Mullvad DNS",
+                    providerWebsite = "https://mullvad.net/en/help/dns",
+                    privacy = "no-log",
+                    host = "all.dns.mullvad.net",
+                    label = "All — every category blocked",
+                    protocol = "dot",
+                    filters = listOf("ads", "malware", "adult", "social"),
+                    region = "global",
+                    dohUrl = null,
+                    ipv4 = listOf("194.242.2.9"),
+                    notes = "Blocks ads, trackers, malware, adult, gambling and social media"
                 ),
             )
         ),

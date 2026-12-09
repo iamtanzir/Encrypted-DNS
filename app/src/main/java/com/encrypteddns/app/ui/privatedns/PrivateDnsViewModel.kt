@@ -8,8 +8,10 @@ import com.encrypteddns.app.data.datastore.AppPreferences
 import com.encrypteddns.app.data.entities.DnsProtocol
 import com.encrypteddns.app.data.entities.DnsProviders
 import com.encrypteddns.app.data.entities.PrivateDnsCatalog
+import com.encrypteddns.app.data.entities.PrivateDnsHost
 import com.encrypteddns.app.data.entities.PrivateDnsMode
 import com.encrypteddns.app.data.entities.PrivateDnsProvider
+import com.encrypteddns.app.data.repository.PrivateDnsCatalogRepository
 import com.encrypteddns.app.service.ServiceController
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class PrivateDnsFilter(val tag: String?) {
@@ -29,6 +32,14 @@ enum class PrivateDnsFilter(val tag: String?) {
     FAMILY("adult"),
     MALWARE("malware")
 }
+
+data class SpeedTestState(
+    /** Measured handshake time in ms, keyed by lowercase hostname. */
+    val latencies: Map<String, Long> = emptyMap(),
+    val failed: Set<String> = emptySet(),
+    val testing: Set<String> = emptySet(),
+    val testingAll: Boolean = false
+)
 
 data class PrivateDnsUiState(
     /** Radio that should look selected. Null when the current DNS is a custom encrypted setup. */
@@ -42,13 +53,28 @@ data class PrivateDnsUiState(
     val query: String = "",
     val filter: PrivateDnsFilter = PrivateDnsFilter.ALL,
     val providers: List<PrivateDnsProvider> = PrivateDnsCatalog.providers,
-    val dotHostCount: Int = PrivateDnsCatalog.dotHosts.size
+    val dotHostCount: Int = PrivateDnsCatalog.dotHosts.size,
+    val updated: String = PrivateDnsCatalog.UPDATED,
+    val isRefreshing: Boolean = false,
+    val sortFastest: Boolean = false,
+    val speed: SpeedTestState = SpeedTestState(),
+    val system: SystemPrivateDnsState = SystemPrivateDnsState()
 ) {
     val savedHost: String? = if (protocol == DnsProtocol.DOT) upstream else null
+
+    fun latencyOf(host: String): Long? = speed.latencies[host.lowercase()]
+    fun hasFailed(host: String): Boolean = speed.failed.contains(host.lowercase())
+    fun isTesting(host: String): Boolean = speed.testing.contains(host.lowercase())
+
+    /** True when Android's own Private DNS is already set to this exact hostname. */
+    fun isSystemActive(host: String): Boolean =
+        system.mode == SystemPrivateDnsMode.HOSTNAME &&
+            system.hostname?.equals(host, ignoreCase = true) == true
 }
 
 class PrivateDnsViewModel(
     private val appPrefs: AppPreferences,
+    private val catalogRepository: PrivateDnsCatalogRepository,
     application: Application
 ) : AndroidViewModel(application) {
 
@@ -57,6 +83,10 @@ class PrivateDnsViewModel(
     private val _hostError = MutableStateFlow(false)
     private val _query = MutableStateFlow("")
     private val _filter = MutableStateFlow(PrivateDnsFilter.ALL)
+    private val _speed = MutableStateFlow(SpeedTestState())
+    private val _sortFastest = MutableStateFlow(false)
+    private val _system = MutableStateFlow(SystemPrivateDnsState())
+    private val _refreshing = MutableStateFlow(false)
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
@@ -69,6 +99,7 @@ class PrivateDnsViewModel(
                 }
             }
         }
+        refreshSystemState()
     }
 
     val state: StateFlow<PrivateDnsUiState> = combine(
@@ -78,7 +109,12 @@ class PrivateDnsViewModel(
         _hostInput,
         _hostError,
         _query,
-        _filter
+        _filter,
+        catalogRepository.directory,
+        _speed,
+        _sortFastest,
+        _system,
+        _refreshing
     ) { args: Array<Any?> ->
         val protocol = args[0] as DnsProtocol
         val upstream = args[1] as String
@@ -87,6 +123,11 @@ class PrivateDnsViewModel(
         val hostError = args[4] as Boolean
         val query = args[5] as String
         val filter = args[6] as PrivateDnsFilter
+        val directory = args[7] as com.encrypteddns.app.data.repository.PrivateDnsDirectory
+        val speed = args[8] as SpeedTestState
+        val sortFastest = args[9] as Boolean
+        val system = args[10] as SystemPrivateDnsState
+        val refreshing = args[11] as Boolean
 
         val persistedMode = PrivateDnsCatalog.modeOf(protocol, upstream)
         val selected = pending ?: when (persistedMode) {
@@ -104,7 +145,17 @@ class PrivateDnsViewModel(
             hostError = hostError,
             query = query,
             filter = filter,
-            providers = filterProviders(query, filter)
+            providers = sortBySpeed(
+                filterProviders(directory.providers, query, filter),
+                sortFastest,
+                speed
+            ),
+            dotHostCount = directory.dotHostCount,
+            updated = directory.updated,
+            isRefreshing = refreshing,
+            sortFastest = sortFastest,
+            speed = speed,
+            system = system
         )
     }.stateIn(
         viewModelScope,
@@ -120,6 +171,10 @@ class PrivateDnsViewModel(
         _filter.value = filter
     }
 
+    fun onSortFastestChange(enabled: Boolean) {
+        _sortFastest.value = enabled
+    }
+
     fun onHostInputChange(value: String) {
         _hostInput.value = value
         if (_hostError.value) _hostError.value = false
@@ -131,6 +186,11 @@ class PrivateDnsViewModel(
             _pendingMode.value = null
         }
         _hostError.value = false
+    }
+
+    /** Re-reads Android's Private DNS keys when the screen becomes visible again. */
+    fun refreshSystemState() {
+        _system.value = PrivateDnsSystem.read(getApplication())
     }
 
     fun onSelectMode(mode: PrivateDnsMode) {
@@ -175,6 +235,90 @@ class PrivateDnsViewModel(
         }
     }
 
+    /** Downloads the newest provider list, keeping the old one on any failure. */
+    fun onRefreshDirectory() {
+        if (_refreshing.value) return
+        viewModelScope.launch {
+            _refreshing.value = true
+            val result = catalogRepository.refresh()
+            _refreshing.value = false
+            result
+                .onSuccess { directory ->
+                    _messages.emit(
+                        getApplication<Application>().getString(
+                            R.string.private_dns_refreshed,
+                            directory.providers.size,
+                            directory.dotHostCount,
+                            directory.updated
+                        )
+                    )
+                }
+                .onFailure {
+                    _messages.emit(
+                        getApplication<Application>().getString(R.string.private_dns_refresh_failed)
+                    )
+                }
+        }
+    }
+
+    fun onTestHost(hostName: String) {
+        val key = hostName.lowercase()
+        if (_speed.value.testing.contains(key)) return
+        viewModelScope.launch {
+            _speed.update { it.copy(testing = it.testing + key, failed = it.failed - key) }
+            val latency = PrivateDnsLatencyTester.measure(hostName)
+            _speed.update { current ->
+                if (latency == null) {
+                    current.copy(testing = current.testing - key, failed = current.failed + key)
+                } else {
+                    current.copy(
+                        testing = current.testing - key,
+                        latencies = current.latencies + (key to latency),
+                        failed = current.failed - key
+                    )
+                }
+            }
+        }
+    }
+
+    fun onTestAllSpeeds() {
+        if (_speed.value.testingAll) return
+        val hosts = catalogRepository.directory.value.dotHosts
+            .map { it.host }
+            .distinct()
+        if (hosts.isEmpty()) return
+        val keys = hosts.mapTo(mutableSetOf()) { it.lowercase() }
+
+        viewModelScope.launch {
+            _speed.update {
+                it.copy(
+                    testingAll = true,
+                    testing = it.testing + keys,
+                    failed = it.failed - keys,
+                    latencies = it.latencies - keys
+                )
+            }
+            PrivateDnsLatencyTester.measureAll(hosts) { host, latency ->
+                val key = host.lowercase()
+                _speed.update { current ->
+                    if (latency == null) {
+                        current.copy(testing = current.testing - key, failed = current.failed + key)
+                    } else {
+                        current.copy(
+                            testing = current.testing - key,
+                            latencies = current.latencies + (key to latency),
+                            failed = current.failed - key
+                        )
+                    }
+                }
+            }
+            _speed.update { it.copy(testingAll = false, testing = it.testing - keys) }
+            _messages.emit(
+                getApplication<Application>().getString(R.string.private_dns_speed_test_done)
+            )
+        }
+    }
+
     private fun applyOff() {
         viewModelScope.launch {
             appPrefs.setDnsProviderId(DnsProviders.SYSTEM.id)
@@ -213,9 +357,13 @@ class PrivateDnsViewModel(
     }
 }
 
-private fun filterProviders(query: String, filter: PrivateDnsFilter): List<PrivateDnsProvider> {
+private fun filterProviders(
+    providers: List<PrivateDnsProvider>,
+    query: String,
+    filter: PrivateDnsFilter
+): List<PrivateDnsProvider> {
     val needle = query.trim().lowercase()
-    return PrivateDnsCatalog.providers.mapNotNull { provider ->
+    return providers.mapNotNull { provider ->
         val hosts = provider.hosts.filter { host ->
             val matchesFilter = filter.tag == null || host.filters.contains(filter.tag)
             val matchesQuery = needle.isEmpty() ||
@@ -229,4 +377,33 @@ private fun filterProviders(query: String, filter: PrivateDnsFilter): List<Priva
         }
         if (hosts.isEmpty()) null else provider.copy(hosts = hosts)
     }
+}
+
+/**
+ * "Fastest first" reorders hosts inside every provider and then providers by
+ * their best measured host. Untested rows stay above failed ones.
+ */
+private fun sortBySpeed(
+    providers: List<PrivateDnsProvider>,
+    enabled: Boolean,
+    speed: SpeedTestState
+): List<PrivateDnsProvider> {
+    if (!enabled || (speed.latencies.isEmpty() && speed.failed.isEmpty())) return providers
+
+    fun rank(host: PrivateDnsHost): Long {
+        val key = host.host.lowercase()
+        speed.latencies[key]?.let { return it }
+        return if (speed.failed.contains(key)) Long.MAX_VALUE else Long.MAX_VALUE - 1
+    }
+
+    return providers
+        .map { provider ->
+            provider.copy(hosts = provider.hosts.sortedBy { rank(it) })
+        }
+        .sortedWith(
+            compareBy(
+                { provider -> provider.hosts.minOfOrNull { rank(it) } ?: Long.MAX_VALUE },
+                { it.name.lowercase() }
+            )
+        )
 }

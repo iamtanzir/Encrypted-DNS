@@ -8,6 +8,7 @@ import com.encrypteddns.app.data.remote.FilterDownloadManager
 import com.encrypteddns.app.data.remote.api.CustomFilterApi
 import com.encrypteddns.app.data.repository.CustomFilterManager
 import com.encrypteddns.app.data.repository.FilterListRepository
+import com.encrypteddns.app.data.repository.PrivateDnsCatalogRepository
 import com.encrypteddns.app.ui.dnsprovider.DnsProviderViewModel
 import com.encrypteddns.app.ui.privatedns.PrivateDnsViewModel
 import com.encrypteddns.app.ui.filter.detail.FilterDetailViewModel
@@ -87,6 +88,13 @@ val appModule = module {
 
     // Preferences
     single { AppPreferences(androidContext()) }
+
+    single {
+        PrivateDnsCatalogRepository(
+            context = androidContext(),
+            httpClient = get()
+        )
+    }
 
     // Interactive firewall prompt
     single { com.encrypteddns.app.service.FirewallPromptManager(androidContext(), get()) }
@@ -220,6 +228,7 @@ val appModule = module {
     viewModel {
         PrivateDnsViewModel(
             appPrefs = get(),
+            catalogRepository = get(),
             application = androidApplication()
         )
     }

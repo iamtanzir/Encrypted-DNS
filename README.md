@@ -13,7 +13,7 @@
 - **Two routing modes** — system-wide blocking through Android `VpnService` (no root) or a root proxy using `iptables` redirection.
 - **DNS filtering engine** — every query is matched against compressed Trie/Bloom filters in memory, so blocking is instant and offline.
 - **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS, DNS-over-QUIC and Oblivious DoH resolvers, with automatic fallback.
-- **Private DNS directory** — an Android Private DNS–style screen (Off / Automatic / provider hostname) with 60+ live-verified DoT resolvers from the public [DNS server list](https://iamtanzir.github.io/DNS-Server-List/), searchable and filterable.
+- **Private DNS directory** - an Android Private DNS-style screen (Off / Automatic / provider hostname) with 70+ live-verified DoT resolvers, searchable, filterable, with per-resolver latency testing, hostname copy and in-app refresh.
 - **HTTPS filtering** — optional userspace TCP/IP stack with per-app MITM for browsers, cosmetic CSS and JS scriptlet injection.
 - **Filter management** — many built-in lists (StevenBlack, AdGuard DNS, EasyList and more), region-aware defaults, and custom filter URLs compiled on-device.
 - **Scheduled updates** — refresh filter lists every 6 / 12 / 24 / 48 hours.
@@ -46,10 +46,18 @@ passthrough list bypass interception.
 
 **Settings → Private DNS** mirrors Android's own Private DNS screen: choose **Off**, **Automatic** (Cloudflare DoT)
 or **Private DNS provider hostname** and type any DoT hostname. Below the mode switch there is a searchable
-directory of 60+ live-verified resolvers from the public [DNS server list](https://iamtanzir.github.io/DNS-Server-List/),
-filterable by *no filtering*, *ad blocking*, *family safe* and *security*. Tapping a DoT row applies that hostname
-inside the app's VPN, so it works without root and without changing the system-wide Private DNS setting. A shortcut
-at the top opens Android's own Private DNS screen if you also want to set it at the OS level.
+directory of 70+ live-verified resolvers, filterable by *no filtering*, *ad blocking*, *family safe* and *security*.
+Tapping a DoT row applies that hostname inside the app's VPN, so it works without root and without changing the
+system-wide Private DNS setting.
+
+- **Speed test** — tap *Test speeds* to measure the real DNS-over-TLS handshake (port 853) for every DoT resolver.
+  Each row shows its latency, individual times can be retested, and *Fastest first* reorders the list.
+- **Copy & system detection** — the copy button puts a hostname on the clipboard for Android's system Private DNS
+  screen, and the app reads `private_dns_mode` / `private_dns_specifier` to show whether that exact resolver is
+  already active system-wide.
+- **In-app refresh** — the refresh action downloads the latest provider directory, validates every hostname,
+  merges local extras (such as the Kahf Guard Low/Medium/High levels), caches it on device and keeps the previous
+  list if the network or payload is unavailable.
 
 ---
 
