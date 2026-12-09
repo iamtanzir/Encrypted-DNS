@@ -187,6 +187,7 @@
     <string name="private_dns_badge_doh">DoH</string>
     <string name="private_dns_doh_only">DoH only — not usable as a Private DNS hostname</string>
     <string name="private_dns_filter_all">All</string>
+    <string name="private_dns_filter_encrypted">Encrypted</string>
     <string name="private_dns_filter_none">No filtering</string>
     <string name="private_dns_filter_ads">Ad blocking</string>
     <string name="private_dns_filter_family">Family safe</string>
@@ -545,5 +546,128 @@
     <string name="rate_app_action_feedback">Send Feedback</string>
     <string name="rate_app_action_later">Maybe Later</string>
     <string name="about_rate_app">Rate on Google Play</string>
+
+    <!-- Private DNS dashboard: overview and server list -->
+    <string name="private_dns_overview_subtitle">Encrypted DNS inside the app</string>
+    <string name="private_dns_stat_active">Active resolver</string>
+    <string name="private_dns_stat_fastest">Fastest</string>
+    <string name="private_dns_stat_untested">Not tested yet</string>
+    <string name="private_dns_stat_system">Android</string>
+    <string name="private_dns_checking">Checking\u2026</string>
+    <string name="private_dns_check_connection">Check connection</string>
+    <string name="private_dns_system_settings">Android settings</string>
+    <string name="private_dns_health_internet">Internet</string>
+    <string name="private_dns_health_dns">DNS resolution</string>
+    <string name="private_dns_health_dot">DoT handshake</string>
+    <string name="private_dns_health_system">System Private DNS</string>
+    <string name="private_dns_health_ok">OK</string>
+    <string name="private_dns_health_ok_ms">%1$d ms</string>
+    <string name="private_dns_health_fail">Failed</string>
+    <string name="private_dns_health_skip">Skipped</string>
+    <string name="private_dns_sorted_speed">SORTED BY MEASURED LATENCY</string>
+    <string name="private_dns_tag_family">Family</string>
+    <string name="private_dns_tag_ads">Ads</string>
+    <string name="private_dns_tag_malware">Malware</string>
+    <string name="private_dns_tag_social">Social</string>
+    <string name="private_dns_tag_gambling">Gambling</string>
+
+    <!-- Private DNS dashboard tabs -->
+    <string name="private_dns_tab_servers">Servers</string>
+    <string name="private_dns_tab_diagnostics">Diagnostics</string>
+    <string name="private_dns_tab_activity">Activity</string>
+    <string name="private_dns_tab_protection">Protection</string>
+
+    <!-- Activity -->
+    <string name="private_dns_activity_title">Today\'s activity</string>
+    <string name="private_dns_activity_desc">Queries handled since midnight. Counters and the feed stay on this device.</string>
+    <string name="private_dns_stat_queries">Queries</string>
+    <string name="private_dns_stat_blocked">Blocked</string>
+    <string name="private_dns_stat_security">Security blocks</string>
+    <string name="private_dns_stat_apps">Apps</string>
+    <string name="private_dns_activity_all">All</string>
+    <string name="private_dns_activity_blocked">Blocked</string>
+    <string name="private_dns_activity_allowed">Allowed</string>
+    <string name="private_dns_activity_security">Security</string>
+    <string name="private_dns_activity_empty">No queries match this filter yet. Browse a few sites while protection is on.</string>
+    <string name="private_dns_activity_unknown_app">Unknown app</string>
+    <string name="private_dns_activity_footer">Newest 300 queries are kept for this view. Full history and search live in the Logs screen.</string>
+    <string name="private_dns_reason_filter_list">List</string>
+    <string name="private_dns_reason_security">Security</string>
+    <string name="private_dns_reason_firewall">Firewall</string>
+    <string name="private_dns_reason_custom">Custom</string>
+    <string name="private_dns_reason_upstream">Upstream</string>
+
+    <!-- Diagnostics -->
+    <string name="private_dns_diagnostics_title">Diagnostics</string>
+    <string name="private_dns_diagnostics_desc">Checks the path every DNS query takes and points at the exact failing step.</string>
+    <string name="private_dns_diagnostics_note_title">How the score works</string>
+    <string name="private_dns_diagnostics_note">Each failing or slow check adds to the interference score: unreachable internet or DNS resolution weighs most, then the DoT handshake, then the protection tunnel and blocklists. 0 means everything answered cleanly.</string>
+    <string name="private_dns_interference">Interference score</string>
+    <string name="private_dns_score_of_100">out of 100</string>
+    <string name="private_dns_score_clean">Clean</string>
+    <string name="private_dns_score_minor">Minor interference</string>
+    <string name="private_dns_score_high">High interference</string>
+    <string name="private_dns_score_clean_desc">No network or resolver problems detected. Queries are taking the intended encrypted path.</string>
+    <string name="private_dns_score_minor_desc">Something is slowing queries down. AutoFix can test resolvers and apply a faster one.</string>
+    <string name="private_dns_score_high_desc">DNS is likely failing. Run AutoFix to restore encrypted resolution with a working resolver.</string>
+    <string name="private_dns_run_diagnostics">Run diagnostics</string>
+    <string name="private_dns_running_checks">Running checks\u2026</string>
+    <string name="private_dns_check_internet">Internet reachability</string>
+    <string name="private_dns_check_dns">DNS resolution</string>
+    <string name="private_dns_check_dot">DNS-over-TLS handshake</string>
+    <string name="private_dns_check_vpn">Protection tunnel</string>
+    <string name="private_dns_check_system">Android Private DNS</string>
+    <string name="private_dns_check_blocklist">Blocklists</string>
+    <string name="private_dns_check_pending">Not run</string>
+    <string name="private_dns_check_running">Checking</string>
+    <string name="private_dns_check_ok">Passed</string>
+    <string name="private_dns_check_warn">Warning</string>
+    <string name="private_dns_check_fail">Failed</string>
+
+    <!-- AutoFix -->
+    <string name="private_dns_autofix_title">AutoFix</string>
+    <string name="private_dns_autofix_desc">Tests nearby resolvers, applies the fastest working DoT host and verifies the handshake.</string>
+    <string name="private_dns_autofix_run">Run AutoFix</string>
+    <string name="private_dns_autofix_running">Fixing\u2026</string>
+    <string name="private_dns_autofix_attempts">Profile attempts</string>
+    <string name="private_dns_autofix_step_internet">Check internet</string>
+    <string name="private_dns_autofix_step_scan">Test resolvers</string>
+    <string name="private_dns_autofix_step_choose">Choose fastest</string>
+    <string name="private_dns_autofix_step_apply">Apply Private DNS</string>
+    <string name="private_dns_autofix_step_verify">Verify handshake</string>
+    <string name="private_dns_autofix_step_protect">Protection tunnel</string>
+    <string name="private_dns_autofix_skipped">Turn on protection from Home to filter traffic with this resolver.</string>
+    <string name="private_dns_autofix_skipped_short">Skipped</string>
+    <string name="private_dns_autofix_done">AutoFix applied %1$s (%2$d ms)</string>
+    <string name="private_dns_autofix_failed">AutoFix could not finish. See the failed step above.</string>
+    <string name="private_dns_autofix_no_network">No internet connection detected</string>
+    <string name="private_dns_autofix_no_servers">No DoT servers in the current list</string>
+    <string name="private_dns_autofix_all_failed">None of the tested resolvers answered</string>
+    <string name="private_dns_autofix_apply_failed">Couldn\'t save the resolver setting</string>
+    <string name="private_dns_autofix_verify_failed">%1$s did not answer after applying it</string>
+
+    <!-- Protection -->
+    <string name="private_dns_protection_title">Protection</string>
+    <string name="private_dns_protection_desc">Choose which blocklists the VPN applies. Changes restart protection automatically.</string>
+    <string name="private_dns_protection_active">Active lists</string>
+    <string name="private_dns_protection_domains">Blocked domains</string>
+    <string name="private_dns_protection_security">Security lists</string>
+    <string name="private_dns_protection_all_on">Enable all</string>
+    <string name="private_dns_protection_recommended">Recommended</string>
+    <string name="private_dns_protection_all_off">Disable all</string>
+    <string name="private_dns_protection_empty">No blocklists installed yet. Install lists from the Filter Setup tab.</string>
+    <string name="private_dns_protection_lists">%1$d of %2$d active</string>
+    <string name="private_dns_protection_domain_count">%1$d domains</string>
+    <string name="private_dns_protection_expand">Show lists</string>
+    <string name="private_dns_protection_collapse">Hide lists</string>
+    <string name="private_dns_protection_sources">Sources and licences</string>
+    <string name="private_dns_protection_sources_desc">Every bundled list keeps its own licence. List data is compiled and matched on-device; only names and counts are shown here.</string>
+    <string name="private_dns_protection_group_security">Security</string>
+    <string name="private_dns_protection_group_ads">Ads and annoyances</string>
+    <string name="private_dns_protection_group_privacy">Privacy</string>
+    <string name="private_dns_protection_group_social">Social</string>
+    <string name="private_dns_protection_group_regional">Regional</string>
+    <string name="private_dns_protection_group_annoyances">Annoyances</string>
+    <string name="private_dns_protection_group_other">Other</string>
 </resources>
 

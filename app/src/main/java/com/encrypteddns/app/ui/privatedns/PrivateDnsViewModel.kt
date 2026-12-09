@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 
 enum class PrivateDnsFilter(val tag: String?) {
     ALL(null),
+    ENCRYPTED("dot"),
     NONE("none"),
     ADS("ads"),
     FAMILY("adult"),
@@ -41,6 +42,31 @@ data class SpeedTestState(
     val testingAll: Boolean = false
 )
 
+data class PrivateDnsServer(
+    val provider: PrivateDnsProvider,
+    val host: PrivateDnsHost
+)
+
+enum class HealthStatus { IDLE, RUNNING, OK, FAIL, SKIP }
+
+data class HealthCheckRow(
+    val id: String,
+    val status: HealthStatus = HealthStatus.IDLE,
+    val latencyMs: Long? = null
+)
+
+data class HealthCheckState(
+    val running: Boolean = false,
+    val rows: List<HealthCheckRow> = defaultHealthRows()
+)
+
+fun defaultHealthRows(): List<HealthCheckRow> = listOf(
+    HealthCheckRow("internet"),
+    HealthCheckRow("dns"),
+    HealthCheckRow("dot"),
+    HealthCheckRow("system")
+)
+
 data class PrivateDnsUiState(
     /** Radio that should look selected. Null when the current DNS is a custom encrypted setup. */
     val mode: PrivateDnsMode? = null,
@@ -52,13 +78,16 @@ data class PrivateDnsUiState(
     val hostError: Boolean = false,
     val query: String = "",
     val filter: PrivateDnsFilter = PrivateDnsFilter.ALL,
-    val providers: List<PrivateDnsProvider> = PrivateDnsCatalog.providers,
+    val servers: List<PrivateDnsServer> = PrivateDnsCatalog.providers.flatMap { provider ->
+        provider.hosts.map { PrivateDnsServer(provider, it) }
+    },
     val dotHostCount: Int = PrivateDnsCatalog.dotHosts.size,
     val updated: String = PrivateDnsCatalog.UPDATED,
     val isRefreshing: Boolean = false,
     val sortFastest: Boolean = false,
     val speed: SpeedTestState = SpeedTestState(),
-    val system: SystemPrivateDnsState = SystemPrivateDnsState()
+    val system: SystemPrivateDnsState = SystemPrivateDnsState(),
+    val health: HealthCheckState = HealthCheckState()
 ) {
     val savedHost: String? = if (protocol == DnsProtocol.DOT) upstream else null
 
@@ -87,6 +116,7 @@ class PrivateDnsViewModel(
     private val _sortFastest = MutableStateFlow(false)
     private val _system = MutableStateFlow(SystemPrivateDnsState())
     private val _refreshing = MutableStateFlow(false)
+    private val _health = MutableStateFlow(HealthCheckState())
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
@@ -114,7 +144,8 @@ class PrivateDnsViewModel(
         _speed,
         _sortFastest,
         _system,
-        _refreshing
+        _refreshing,
+        _health
     ) { args: Array<Any?> ->
         val protocol = args[0] as DnsProtocol
         val upstream = args[1] as String
@@ -128,6 +159,7 @@ class PrivateDnsViewModel(
         val sortFastest = args[9] as Boolean
         val system = args[10] as SystemPrivateDnsState
         val refreshing = args[11] as Boolean
+        val health = args[12] as HealthCheckState
 
         val persistedMode = PrivateDnsCatalog.modeOf(protocol, upstream)
         val selected = pending ?: when (persistedMode) {
@@ -145,7 +177,7 @@ class PrivateDnsViewModel(
             hostError = hostError,
             query = query,
             filter = filter,
-            providers = sortBySpeed(
+            servers = buildServers(
                 filterProviders(directory.providers, query, filter),
                 sortFastest,
                 speed
@@ -155,7 +187,8 @@ class PrivateDnsViewModel(
             isRefreshing = refreshing,
             sortFastest = sortFastest,
             speed = speed,
-            system = system
+            system = system,
+            health = health
         )
     }.stateIn(
         viewModelScope,
@@ -313,8 +346,70 @@ class PrivateDnsViewModel(
                 }
             }
             _speed.update { it.copy(testingAll = false, testing = it.testing - keys) }
+            _sortFastest.value = true
             _messages.emit(
                 getApplication<Application>().getString(R.string.private_dns_speed_test_done)
+            )
+        }
+    }
+
+    /** Runs a compact connectivity / DNS / DoT / system check for the overview card. */
+    fun onRunHealthCheck() {
+        if (_health.value.running) return
+        viewModelScope.launch {
+            _health.value = HealthCheckState(
+                running = true,
+                rows = defaultHealthRows().map { it.copy(status = HealthStatus.RUNNING) }
+            )
+
+            val protocol = appPrefs.dnsProtocol.first()
+            val upstream = appPrefs.upstreamDns.first()
+            val selectedHost = upstream.takeIf {
+                protocol == DnsProtocol.DOT && PrivateDnsHostnames.isValid(upstream)
+            }
+
+            updateHealth("internet", PrivateDnsHealthChecker.tcpConnect("1.1.1.1", 443))
+            updateHealth("dns", PrivateDnsHealthChecker.resolve("example.com"))
+            updateHealth(
+                "dot",
+                selectedHost?.let { PrivateDnsLatencyTester.measure(it) },
+                skip = selectedHost == null
+            )
+
+            refreshSystemState()
+            val system = _system.value
+            _health.update { current ->
+                current.copy(
+                    running = false,
+                    rows = current.rows.map { row ->
+                        if (row.id != "system") row
+                        else row.copy(
+                            status = if (system.mode == SystemPrivateDnsMode.UNKNOWN) {
+                                HealthStatus.SKIP
+                            } else {
+                                HealthStatus.OK
+                            }
+                        )
+                    }
+                )
+            }
+        }
+    }
+
+    private fun updateHealth(id: String, latencyMs: Long?, skip: Boolean = false) {
+        _health.update { current ->
+            current.copy(
+                rows = current.rows.map { row ->
+                    if (row.id != id) row
+                    else row.copy(
+                        status = when {
+                            skip -> HealthStatus.SKIP
+                            latencyMs != null -> HealthStatus.OK
+                            else -> HealthStatus.FAIL
+                        },
+                        latencyMs = latencyMs
+                    )
+                }
             )
         }
     }
@@ -365,7 +460,10 @@ private fun filterProviders(
     val needle = query.trim().lowercase()
     return providers.mapNotNull { provider ->
         val hosts = provider.hosts.filter { host ->
-            val matchesFilter = filter.tag == null || host.filters.contains(filter.tag)
+            val matchesFilter = when (filter) {
+                PrivateDnsFilter.ENCRYPTED -> host.supportsDot
+                else -> filter.tag == null || host.filters.contains(filter.tag)
+            }
             val matchesQuery = needle.isEmpty() ||
                 provider.name.lowercase().contains(needle) ||
                 host.host.lowercase().contains(needle) ||
@@ -380,30 +478,26 @@ private fun filterProviders(
 }
 
 /**
- * "Fastest first" reorders hosts inside every provider and then providers by
- * their best measured host. Untested rows stay above failed ones.
+ * "Fastest first" flattens the directory to one card per hostname and orders it
+ * by the measured handshake time. Untested rows stay above failed ones.
  */
-private fun sortBySpeed(
+private fun buildServers(
     providers: List<PrivateDnsProvider>,
     enabled: Boolean,
     speed: SpeedTestState
-): List<PrivateDnsProvider> {
-    if (!enabled || (speed.latencies.isEmpty() && speed.failed.isEmpty())) return providers
+): List<PrivateDnsServer> {
+    val servers = providers.flatMap { provider ->
+        provider.hosts.map { PrivateDnsServer(provider, it) }
+    }
+    if (!enabled || (speed.latencies.isEmpty() && speed.failed.isEmpty())) return servers
 
-    fun rank(host: PrivateDnsHost): Long {
-        val key = host.host.lowercase()
+    fun rank(server: PrivateDnsServer): Long {
+        val key = server.host.host.lowercase()
         speed.latencies[key]?.let { return it }
         return if (speed.failed.contains(key)) Long.MAX_VALUE else Long.MAX_VALUE - 1
     }
 
-    return providers
-        .map { provider ->
-            provider.copy(hosts = provider.hosts.sortedBy { rank(it) })
-        }
-        .sortedWith(
-            compareBy(
-                { provider -> provider.hosts.minOfOrNull { rank(it) } ?: Long.MAX_VALUE },
-                { it.name.lowercase() }
-            )
-        )
+    return servers.sortedWith(
+        compareBy({ rank(it) }, { it.provider.name.lowercase() }, { it.host.host.lowercase() })
+    )
 }

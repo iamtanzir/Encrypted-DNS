@@ -57,6 +57,28 @@ interface DnsLogDao {
     @Query("SELECT COUNT(*) FROM dns_logs")
     fun getTotalCount(): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM dns_logs WHERE timestamp > :since")
+    fun getTotalSince(since: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM dns_logs WHERE isBlocked = 1 AND timestamp > :since")
+    fun getBlockedSince(since: Long): Flow<Int>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM dns_logs
+        WHERE isBlocked = 1
+          AND timestamp > :since
+          AND (UPPER(blockedBy) LIKE '%SECURITY%' OR UPPER(blockedBy) LIKE '%FIREWALL%')
+        """
+    )
+    fun getSecurityBlockedSince(since: Long): Flow<Int>
+
+    @Query("SELECT COUNT(DISTINCT appName) FROM dns_logs WHERE appName != '' AND timestamp > :since")
+    fun getUniqueAppsSince(since: Long): Flow<Int>
+
+    @Query("SELECT COUNT(DISTINCT domain) FROM dns_logs WHERE timestamp > :since")
+    fun getUniqueDomainsSince(since: Long): Flow<Int>
+
     @Query("SELECT COALESCE(SUM(CASE WHEN isBlocked = 1 THEN 1 ELSE 0 END), 0) AS blocked, COUNT(*) AS total FROM dns_logs")
     suspend fun getWidgetStats(): WidgetStats
 

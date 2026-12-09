@@ -233,6 +233,16 @@ val appModule = module {
         )
     }
     viewModel {
+        com.encrypteddns.app.ui.privatedns.PrivateDnsToolsViewModel(
+            appPrefs = get(),
+            dnsLogDao = get(),
+            filterListDao = get(),
+            filterListRepository = get(),
+            catalogRepository = get(),
+            application = androidApplication()
+        )
+    }
+    viewModel {
         AppManagementViewModel(
             appPrefs = get(),
             dnsLogDao = get(),
