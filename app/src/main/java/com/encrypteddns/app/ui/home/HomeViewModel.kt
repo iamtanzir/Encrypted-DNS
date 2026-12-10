@@ -257,7 +257,7 @@ class HomeViewModel(
     private val allFiltersFlow = filterListDao.getAll()
 
     val securityFilterIds: StateFlow<Set<String>> = allFiltersFlow
-        .map { list -> list.filter { it.category == FilterList.CATEGORY_SECURITY }.map { it.id.toString() }.toSet() }
+        .map { list -> list.filter { it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }.map { it.id.toString() }.toSet() }
         .homeState(emptySet())
 
     val activeDnsInfo: StateFlow<ActiveDnsInfo> = combine(
@@ -307,7 +307,7 @@ class HomeViewModel(
         privateDnsWarning,
     ) { filters, httpsEnabled, firewallEnabled, dnsWarning ->
         SecurityShieldInfo(
-            enabledSecurityFilters = filters.count { it.isEnabled && it.category == FilterList.CATEGORY_SECURITY },
+            enabledSecurityFilters = filters.count { it.isEnabled && it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) },
             httpsFilteringEnabled = httpsEnabled,
             firewallEnabled = firewallEnabled,
             privateDnsWarning = dnsWarning,

@@ -180,7 +180,8 @@ class PrivateDnsViewModel(
             servers = buildServers(
                 filterProviders(directory.providers, query, filter),
                 sortFastest,
-                speed
+                speed,
+                filter
             ),
             dotHostCount = directory.dotHostCount,
             updated = directory.updated,
@@ -484,12 +485,27 @@ private fun filterProviders(
 private fun buildServers(
     providers: List<PrivateDnsProvider>,
     enabled: Boolean,
-    speed: SpeedTestState
+    speed: SpeedTestState,
+    filter: PrivateDnsFilter = PrivateDnsFilter.ALL
 ): List<PrivateDnsServer> {
     val servers = providers.flatMap { provider ->
         provider.hosts.map { PrivateDnsServer(provider, it) }
     }
-    if (!enabled || (speed.latencies.isEmpty() && speed.failed.isEmpty())) return servers
+    if (!enabled || (speed.latencies.isEmpty() && speed.failed.isEmpty())) {
+        // Field-tested ad-blocking order: ControlD and AdGuard remove the most
+        // in-app ads, then the community OISD lists and Mullvad.
+        return if (filter == PrivateDnsFilter.ADS) {
+            servers.sortedWith(
+                compareBy(
+                    { AD_BLOCKING_PICK_ORDER.indexOf(it.host.host.lowercase()).let { rank -> if (rank < 0) 99 else rank } },
+                    { it.provider.name.lowercase() },
+                    { it.host.host.lowercase() }
+                )
+            )
+        } else {
+            servers
+        }
+    }
 
     fun rank(server: PrivateDnsServer): Long {
         val key = server.host.host.lowercase()
@@ -501,3 +517,14 @@ private fun buildServers(
         compareBy({ rank(it) }, { it.provider.name.lowercase() }, { it.host.host.lowercase() })
     )
 }
+
+/** Ad-blocking resolvers ordered by how well they removed in-app ads in real tests. */
+private val AD_BLOCKING_PICK_ORDER = listOf(
+    "dns.adguard-dns.com",
+    "p2.freedns.controld.com",
+    "dns.adguard.com",
+    "x-oisd.freedns.controld.com",
+    "x-oisd-basic.freedns.controld.com",
+    "adblock.doh.mullvad.net",
+    "dnsforge.de"
+)

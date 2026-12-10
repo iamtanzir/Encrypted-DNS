@@ -140,7 +140,7 @@ fun HomeBlockReasonsCard(
                         val displayName = if (reason.filterId != null) {
                             reason.displayName.ifBlank { stringResource(R.string.stats_block_reason_filter_list) }
                         } else {
-                            when (reason.category) {
+                            when (reason.category.uppercase()) {
                                 "CUSTOM" -> stringResource(R.string.stats_block_reason_custom)
                                 "FIREWALL" -> stringResource(R.string.stats_block_reason_firewall)
                                 "SECURITY" -> stringResource(R.string.stats_block_reason_security)
@@ -185,7 +185,7 @@ fun HomeBlockReasonsCard(
     }
 }
 
-private fun reasonCategoryColor(category: String, index: Int): Color = when (category) {
+private fun reasonCategoryColor(category: String, index: Int): Color = when (category.uppercase()) {
     "SECURITY" -> SecurityOrange
     "FIREWALL" -> DangerRed
     "CUSTOM" -> WhitelistAmber

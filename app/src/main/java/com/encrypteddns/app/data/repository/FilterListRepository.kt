@@ -276,7 +276,7 @@ class FilterListRepository(
 
                     if (result.isSuccess) {
                         val paths = result.getOrNull() ?: continue
-                        if (activeFilter.category == FilterList.CATEGORY_SECURITY) {
+                        if (activeFilter.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true)) {
                             paths.triePath?.let { secTrieSb.append(it).append(",") }
                             paths.bloomPath?.let { secBloomSb.append(it).append(",") }
                         } else {
@@ -337,7 +337,7 @@ class FilterListRepository(
     private fun buildSidecarSignature(enabledLists: List<FilterList>): String {
         val sb = StringBuilder()
         for (filter in enabledLists) {
-            if (filter.category == FilterList.CATEGORY_SECURITY) continue
+            if (filter.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true)) continue
             val css = File(context.filesDir, "remote_filters/${filter.id}.css")
             val scr = File(context.filesDir, "remote_filters/${filter.id}.scriptlets")
             val mod = File(context.filesDir, "remote_filters/${filter.id}.modules.json")
@@ -361,7 +361,7 @@ class FilterListRepository(
         }
         if (cachedSig != signature) return false
 
-        val nonSecurity = enabledLists.filter { it.category != FilterList.CATEGORY_SECURITY }
+        val nonSecurity = enabledLists.filter { !it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }
         val expectsCss = nonSecurity.any { filter ->
             File(context.filesDir, "remote_filters/${filter.id}.css").let { it.exists() && it.length() > 0L }
         }
@@ -380,7 +380,7 @@ class FilterListRepository(
             val outFile = File(context.filesDir, "$CACHE_DIR/scriptlets_combined.txt")
             val tmpFile = File(context.filesDir, "$CACHE_DIR/scriptlets_combined.txt.tmp")
             try {
-                val validLists = enabledLists.filter { it.category != FilterList.CATEGORY_SECURITY }
+                val validLists = enabledLists.filter { !it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }
                 if (validLists.isEmpty()) {
                     outFile.delete()
                     tmpFile.delete()
@@ -420,7 +420,7 @@ class FilterListRepository(
             val finalCssFile = File(context.filesDir, "$CACHE_DIR/cosmetic_rules.css")
             val tmpCssFile = File(context.filesDir, "$CACHE_DIR/cosmetic_rules.css.tmp")
             try {
-                val validLists = enabledLists.filter { it.category != FilterList.CATEGORY_SECURITY }
+                val validLists = enabledLists.filter { !it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }
                 if (validLists.isEmpty()) {
                     finalCssFile.delete()
                     tmpCssFile.delete()
@@ -459,7 +459,7 @@ class FilterListRepository(
             val outFile = File(context.filesDir, "$CACHE_DIR/filter_modules.json")
             val tmpFile = File(context.filesDir, "$CACHE_DIR/filter_modules.json.tmp")
             try {
-                val validLists = enabledLists.filter { it.category != FilterList.CATEGORY_SECURITY }
+                val validLists = enabledLists.filter { !it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }
                 if (validLists.isEmpty()) {
                     outFile.delete()
                     tmpFile.delete()

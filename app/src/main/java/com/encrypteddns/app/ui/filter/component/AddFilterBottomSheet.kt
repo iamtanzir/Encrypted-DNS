@@ -102,7 +102,7 @@ fun AddFilterBottomSheet(
     var name by remember(filterToEdit) { mutableStateOf(filterToEdit?.name ?: "") }
     var category by remember(filterToEdit, defaultCategory) {
         mutableStateOf(
-            filterToEdit?.category?.takeIf { it.isNotBlank() && it != FilterList.CATEGORY_AD }
+            filterToEdit?.category?.takeIf { it.isNotBlank() && !it.equals(FilterList.CATEGORY_AD, ignoreCase = true) }
                 ?: defaultCategory
         )
     }

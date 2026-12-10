@@ -601,7 +601,7 @@
     <string name="private_dns_diagnostics_title">Diagnostics</string>
     <string name="private_dns_diagnostics_desc">Checks the path every DNS query takes and points at the exact failing step.</string>
     <string name="private_dns_diagnostics_note_title">How the score works</string>
-    <string name="private_dns_diagnostics_note">Each failing or slow check adds to the interference score: unreachable internet or DNS resolution weighs most, then the DoT handshake, then the protection tunnel and blocklists. 0 means everything answered cleanly.</string>
+    <string name="private_dns_diagnostics_note">Each failing or slow check adds to the interference score: unreachable internet or DNS resolution weighs most, then the encrypted DNS transport, then the protection tunnel and blocklists. 0 means everything answered cleanly.</string>
     <string name="private_dns_interference">Interference score</string>
     <string name="private_dns_score_of_100">out of 100</string>
     <string name="private_dns_score_clean">Clean</string>
@@ -614,7 +614,7 @@
     <string name="private_dns_running_checks">Running checks\u2026</string>
     <string name="private_dns_check_internet">Internet reachability</string>
     <string name="private_dns_check_dns">DNS resolution</string>
-    <string name="private_dns_check_dot">DNS-over-TLS handshake</string>
+    <string name="private_dns_check_dot">Encrypted DNS transport</string>
     <string name="private_dns_check_vpn">Protection tunnel</string>
     <string name="private_dns_check_system">Android Private DNS</string>
     <string name="private_dns_check_blocklist">Blocklists</string>
@@ -623,6 +623,9 @@
     <string name="private_dns_check_ok">Passed</string>
     <string name="private_dns_check_warn">Warning</string>
     <string name="private_dns_check_fail">Failed</string>
+    <string name="private_dns_check_skip">Skipped</string>
+    <string name="private_dns_check_vpn_off">Protection off</string>
+    <string name="private_dns_check_system_bypass">Bypasses filtering</string>
 
     <!-- AutoFix -->
     <string name="private_dns_autofix_title">AutoFix</string>

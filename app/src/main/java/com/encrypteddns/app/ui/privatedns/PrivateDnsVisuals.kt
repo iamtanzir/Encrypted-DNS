@@ -56,6 +56,14 @@ object PrivateDnsVisuals {
         "rethinkdns" -> Color(0xFF0EA5E9)
         "tiar" -> Color(0xFF10B981)
         "njalla" -> Color(0xFF111827)
+        "andrews-arnold" -> Color(0xFF1E3A8A)
+        "adfilter" -> Color(0xFFD97706)
+        "openbld" -> Color(0xFF0E7490)
+        "joindns4" -> Color(0xFF1D4ED8)
+        "applied-privacy" -> Color(0xFF047857)
+        "cert-ee" -> Color(0xFF0F766E)
+        "onedns" -> Color(0xFFEA580C)
+        "caliph" -> Color(0xFF16A34A)
         else -> FALLBACK_COLORS[(providerId.hashCode() and Int.MAX_VALUE) % FALLBACK_COLORS.size]
     }
 

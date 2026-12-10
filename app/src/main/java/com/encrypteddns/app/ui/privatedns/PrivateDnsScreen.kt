@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -106,6 +105,7 @@ fun PrivateDnsScreen(
     val autoFix by toolsViewModel.autoFix.collectAsStateWithLifecycle()
     val activity by toolsViewModel.activity.collectAsStateWithLifecycle()
     val protection by toolsViewModel.protection.collectAsStateWithLifecycle()
+    val vpnRunning by toolsViewModel.vpnRunning.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel.messages) {
@@ -200,6 +200,7 @@ fun PrivateDnsScreen(
                 DnsDashboardTab.DIAGNOSTICS -> DiagnosticsTab(
                     state = diagnostics,
                     autoFix = autoFix,
+                    vpnRunning = vpnRunning,
                     onRunDiagnostics = toolsViewModel::runDiagnostics,
                     onRunAutoFix = toolsViewModel::runAutoFix
                 )
@@ -322,12 +323,6 @@ private fun ServersTabContent(
         if (healthVisible) {
             item { Spacer(modifier = Modifier.height(6.dp)) }
         }
-    }
-}
-
-private fun openUrl(context: android.content.Context, url: String) {
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 }
 
@@ -1190,13 +1185,6 @@ private fun LatencyBars(
 /* ------------------------------------------------------------------ */
 /* Labels                                                              */
 /* ------------------------------------------------------------------ */
-
-@Composable
-private fun privacyLabel(privacy: String): String = when (privacy) {
-    "no-log" -> stringResource(R.string.private_dns_privacy_nolog)
-    "minimal-log" -> stringResource(R.string.private_dns_privacy_minimal)
-    else -> stringResource(R.string.private_dns_privacy_unknown)
-}
 
 private fun protocolLabel(protocol: DnsProtocol): String = when (protocol) {
     DnsProtocol.DOH -> "DoH"

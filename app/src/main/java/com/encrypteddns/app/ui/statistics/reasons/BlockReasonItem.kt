@@ -67,7 +67,7 @@ fun BlockReasonItem(
         label = "reason_progress"
     )
 
-    val (icon, iconColor) = when (stat.category) {
+    val (icon, iconColor) = when (stat.category.uppercase()) {
         "SECURITY" -> Icons.Default.Security to SecurityOrange
         "FIREWALL" -> Icons.Default.LocalFireDepartment to DangerRed
         "CUSTOM" -> Icons.Default.Tune to WhitelistAmber
@@ -78,7 +78,7 @@ fun BlockReasonItem(
     val displayName = if (stat.filterId != null) {
         stat.displayName.ifBlank { stringResource(R.string.stats_block_reason_filter_list) }
     } else {
-        when (stat.category) {
+        when (stat.category.uppercase()) {
             "CUSTOM" -> stringResource(R.string.stats_block_reason_custom)
             "FIREWALL" -> stringResource(R.string.stats_block_reason_firewall)
             "SECURITY" -> stringResource(R.string.stats_block_reason_security)

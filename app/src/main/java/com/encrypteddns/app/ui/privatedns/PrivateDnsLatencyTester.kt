@@ -3,7 +3,9 @@ package com.encrypteddns.app.ui.privatedns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
@@ -23,6 +25,9 @@ object PrivateDnsLatencyTester {
     const val PORT = 853
     const val DEFAULT_TIMEOUT_MS = 3_500
     const val MAX_CONCURRENCY = 6
+
+    /** Only one bulk sweep (speed test or AutoFix scan) runs at a time. */
+    private val bulkGate = Mutex()
 
     suspend fun measure(
         host: String,
@@ -55,13 +60,15 @@ object PrivateDnsLatencyTester {
         timeoutMs: Int = DEFAULT_TIMEOUT_MS,
         concurrency: Int = MAX_CONCURRENCY,
         onResult: suspend (host: String, latencyMs: Long?) -> Unit
-    ) = withContext(Dispatchers.IO) {
-        val gate = Semaphore(concurrency.coerceAtLeast(1))
-        coroutineScope {
-            hosts.forEach { host ->
-                launch {
-                    val result = gate.withPermit { measure(host, timeoutMs) }
-                    onResult(host, result)
+    ) = bulkGate.withLock {
+        withContext(Dispatchers.IO) {
+            val gate = Semaphore(concurrency.coerceAtLeast(1))
+            coroutineScope {
+                hosts.forEach { host ->
+                    launch {
+                        val result = gate.withPermit { measure(host, timeoutMs) }
+                        onResult(host, result)
+                    }
                 }
             }
         }

@@ -153,7 +153,7 @@ class LogViewModel(
 
     val securityFilterIds: StateFlow<Set<String>> = filterListDao.getAll()
         .map { list ->
-            list.filter { it.category == FilterList.CATEGORY_SECURITY }
+            list.filter { it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }
                 .map { it.id.toString() }
                 .toSet()
         }

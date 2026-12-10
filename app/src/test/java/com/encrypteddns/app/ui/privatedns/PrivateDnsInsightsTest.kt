@@ -1,9 +1,11 @@
 package com.encrypteddns.app.ui.privatedns
 
 import com.encrypteddns.app.data.entities.DnsLogEntry
+import com.encrypteddns.app.data.entities.DnsProtocol
 import com.encrypteddns.app.data.repository.PrivateDnsDirectory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -66,6 +68,46 @@ class PrivateDnsInsightsTest {
         assertTrue(matchesActivityFilter(security, ActivityFilter.SECURITY))
         assertTrue(isSecurityBlock(security))
         assertFalse(isSecurityBlock(adBlocked))
+    }
+
+    @Test
+    fun securityFilterIdsClassifyIdOnlyBlocks() {
+        val ids = setOf("42")
+        val byId = entry(blocked = true, blockedBy = "42")
+
+        assertTrue(isSecurityBlock(byId, ids))
+        assertTrue(matchesActivityFilter(byId, ActivityFilter.SECURITY, ids))
+        assertFalse(isSecurityBlock(byId))
+        assertFalse(matchesActivityFilter(byId, ActivityFilter.SECURITY))
+    }
+
+    @Test
+    fun firewallBlocksStillCountAsSecurity() {
+        val firewall = entry(blocked = true, blockedBy = "FIREWALL")
+
+        assertTrue(isSecurityBlock(firewall))
+        assertTrue(matchesActivityFilter(firewall, ActivityFilter.SECURITY))
+    }
+
+    @Test
+    fun skippedChecksDoNotRaiseInterference() {
+        val checks = defaultDiagnosticChecks().map { check ->
+            if (check.id == "dot") check.copy(status = CheckStatus.SKIP) else check.copy(status = CheckStatus.OK)
+        }
+        assertEquals(0, DnsInterferenceScore.compute(checks))
+    }
+
+    @Test
+    fun transportProbeFollowsSelectedProtocol() {
+        assertNull(transportProbeHost(DnsProtocol.PLAIN, "1.1.1.1", "https://dns.example/dns-query"))
+        assertEquals("dns.example", transportProbeHost(DnsProtocol.DOH, "dns.example", ""))
+        assertEquals(
+            "doh.example",
+            transportProbeHost(DnsProtocol.DOH, "", "https://doh.example/dns-query")
+        )
+        assertEquals("dns.example", transportProbeHost(DnsProtocol.DOQ, "dns.example", "quic://dns.example"))
+        assertEquals("DoH", transportTag(DnsProtocol.DOH))
+        assertEquals("Plain", transportTag(DnsProtocol.PLAIN))
     }
 
     @Test

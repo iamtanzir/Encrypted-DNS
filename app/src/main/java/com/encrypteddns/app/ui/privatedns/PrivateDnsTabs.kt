@@ -67,6 +67,7 @@ import com.encrypteddns.app.R
 import com.encrypteddns.app.data.entities.DnsLogEntry
 import com.encrypteddns.app.data.entities.FilterList
 import com.encrypteddns.app.ui.component.LocalFloatingBottomBarPadding
+import com.encrypteddns.app.ui.logs.data.BlockSource
 import com.encrypteddns.app.ui.settings.component.SettingIconBadge
 import com.encrypteddns.app.ui.settings.component.SettingsCard
 import com.encrypteddns.app.ui.theme.TextSecondary
@@ -152,6 +153,7 @@ fun DnsDashboardTabs(
 fun DiagnosticsTab(
     state: DiagnosticsState,
     autoFix: AutoFixState,
+    vpnRunning: Boolean,
     onRunDiagnostics: () -> Unit,
     onRunAutoFix: () -> Unit
 ) {
@@ -191,7 +193,7 @@ fun DiagnosticsTab(
         item {
             AutoFixCard(
                 state = autoFix,
-                vpnRunning = state.vpnRunning,
+                vpnRunning = vpnRunning,
                 onRunAutoFix = onRunAutoFix
             )
         }
@@ -353,6 +355,7 @@ private fun DiagnosticRow(check: DiagnosticCheck) {
         CheckStatus.WARN -> UiAmber to Icons.Default.WarningAmber
         CheckStatus.FAIL -> UiRed to Icons.Default.ErrorOutline
         CheckStatus.RUNNING -> MaterialTheme.colorScheme.primary to Icons.Default.Speed
+        CheckStatus.SKIP -> TextSecondary to Icons.Default.Dns
         CheckStatus.PENDING -> TextSecondary to Icons.Default.Dns
     }
 
@@ -384,7 +387,13 @@ private fun DiagnosticRow(check: DiagnosticCheck) {
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = checkValue(check),
+                text = buildString {
+                    append(checkValue(check))
+                    check.tag?.let { tag ->
+                        append(" · ")
+                        append(tag)
+                    }
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = color
             )
@@ -418,6 +427,7 @@ private fun checkValue(check: DiagnosticCheck): String = when (check.status) {
     CheckStatus.OK -> stringResource(R.string.private_dns_check_ok)
     CheckStatus.WARN -> stringResource(R.string.private_dns_check_warn)
     CheckStatus.FAIL -> stringResource(R.string.private_dns_check_fail)
+    CheckStatus.SKIP -> stringResource(R.string.private_dns_check_skip)
 }
 
 @Composable
@@ -752,7 +762,7 @@ fun ActivityTab(
                 SettingsCard {
                     Column {
                         state.entries.take(60).forEachIndexed { index, entry ->
-                            ActivityRow(entry)
+                            ActivityRow(entry, state.securityFilterIds)
                             if (index != state.entries.take(60).lastIndex) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = 52.dp),
@@ -818,9 +828,9 @@ private fun ActivityStat(
 }
 
 @Composable
-private fun ActivityRow(entry: DnsLogEntry) {
+private fun ActivityRow(entry: DnsLogEntry, securityFilterIds: Set<String>) {
     val blocked = entry.isBlocked
-    val security = blocked && isSecurityBlock(entry)
+    val security = isSecurityBlock(entry, securityFilterIds)
     val color = when {
         security -> UiPurple
         blocked -> UiRed
@@ -877,7 +887,7 @@ private fun ActivityRow(entry: DnsLogEntry) {
         ) {
             Text(
                 text = if (blocked) {
-                    reasonLabel(entry.blockedBy)
+                    reasonLabel(entry.blockedBy, securityFilterIds)
                 } else {
                     stringResource(R.string.private_dns_activity_allowed)
                 },
@@ -892,13 +902,13 @@ private fun ActivityRow(entry: DnsLogEntry) {
 }
 
 @Composable
-private fun reasonLabel(blockedBy: String): String {
-    val upper = blockedBy.uppercase()
+private fun reasonLabel(blockedBy: String, securityFilterIds: Set<String>): String {
+    val sources = BlockSource.resolveSources(blockedBy, securityFilterIds)
     return when {
-        upper.contains("SECURITY") -> stringResource(R.string.private_dns_reason_security)
-        upper.contains("FIREWALL") -> stringResource(R.string.private_dns_reason_firewall)
-        upper.contains("CUSTOM") -> stringResource(R.string.private_dns_reason_custom)
-        upper.contains("UPSTREAM") -> stringResource(R.string.private_dns_reason_upstream)
+        BlockSource.SECURITY in sources -> stringResource(R.string.private_dns_reason_security)
+        BlockSource.FIREWALL in sources -> stringResource(R.string.private_dns_reason_firewall)
+        BlockSource.CUSTOM_RULE in sources -> stringResource(R.string.private_dns_reason_custom)
+        BlockSource.UPSTREAM_DNS in sources -> stringResource(R.string.private_dns_reason_upstream)
         else -> stringResource(R.string.private_dns_reason_filter_list)
     }
 }

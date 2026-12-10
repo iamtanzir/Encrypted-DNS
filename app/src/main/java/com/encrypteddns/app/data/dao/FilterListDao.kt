@@ -33,6 +33,13 @@ interface FilterListDao {
     @Query("UPDATE filter_lists SET isEnabled = :enabled WHERE id = :id")
     suspend fun setEnabled(id: Long, enabled: Boolean)
 
+    /**
+     * Flips the flag in a single statement so rapid taps can never apply the
+     * same stale value twice. Returns the number of rows that changed.
+     */
+    @Query("UPDATE filter_lists SET isEnabled = CASE WHEN isEnabled = 1 THEN 0 ELSE 1 END WHERE id = :id")
+    suspend fun toggleEnabled(id: Long): Int
+
     @Query("UPDATE filter_lists SET domainCount = :count, lastUpdated = :timestamp WHERE id = :id")
     suspend fun updateStats(id: Long, count: Int, timestamp: Long)
 

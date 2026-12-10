@@ -17,6 +17,13 @@ import com.encrypteddns.app.service.AdBlockVpnService
 import com.encrypteddns.app.service.RootProxyService
 import com.encrypteddns.app.service.ServiceController
 import com.encrypteddns.app.service.VpnState
+import com.encrypteddns.app.ui.logs.data.BlockSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -31,6 +38,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
 
 /* ------------------------------------------------------------------ */
@@ -51,19 +59,23 @@ data class ActivityCounters(
 data class ActivityUiState(
     val counters: ActivityCounters = ActivityCounters(),
     val entries: List<DnsLogEntry> = emptyList(),
-    val filter: ActivityFilter = ActivityFilter.ALL
+    val filter: ActivityFilter = ActivityFilter.ALL,
+    /** Filter-list IDs whose category is security; used to classify raw block reasons. */
+    val securityFilterIds: Set<String> = emptySet()
 )
 
 /* ------------------------------------------------------------------ */
 /* Diagnostics                                                         */
 /* ------------------------------------------------------------------ */
 
-enum class CheckStatus { PENDING, RUNNING, OK, WARN, FAIL }
+enum class CheckStatus { PENDING, RUNNING, OK, WARN, FAIL, SKIP }
 
 data class DiagnosticCheck(
     val id: String,
     val status: CheckStatus = CheckStatus.PENDING,
-    val latencyMs: Long? = null
+    val latencyMs: Long? = null,
+    /** Short transport tag such as "DoT" or "DoH"; null for non-transport checks. */
+    val tag: String? = null
 )
 
 data class DiagnosticsState(
@@ -71,7 +83,6 @@ data class DiagnosticsState(
     val checks: List<DiagnosticCheck> = defaultDiagnosticChecks(),
     /** 0 = no interference detected, 100 = severely degraded. Null until a run finishes. */
     val interference: Int? = null,
-    val vpnRunning: Boolean = false,
     val lastRun: Long = 0L
 )
 
@@ -83,6 +94,48 @@ fun defaultDiagnosticChecks(): List<DiagnosticCheck> = listOf(
     DiagnosticCheck("system"),
     DiagnosticCheck("blocklist")
 )
+
+/** Host that should be probed for the currently selected encrypted transport. */
+internal fun transportProbeHost(
+    protocol: DnsProtocol,
+    upstreamDns: String,
+    dohUrl: String
+): String? = when (protocol) {
+    DnsProtocol.PLAIN -> null
+    DnsProtocol.DOT -> upstreamDns.trim()
+        .takeIf { PrivateDnsHostnames.isValid(it) }
+        ?: com.encrypteddns.app.data.entities.PrivateDnsCatalog.AUTOMATIC_HOST
+    else -> upstreamDns.trim().extractHost()
+        ?: endpointHostFromUrl(dohUrl)
+}
+
+internal fun endpointHostFromUrl(raw: String): String? = raw.trim()
+    .removePrefix("https://")
+    .removePrefix("http://")
+    .removePrefix("h3://")
+    .removePrefix("quic://")
+    .removePrefix("tls://")
+    .extractHost()
+
+private fun String.extractHost(): String? {
+    if (isBlank()) return null
+    val authority = substringBefore('/').substringBefore('?')
+    val host = if (authority.startsWith("[")) {
+        authority.substringAfter('[').substringBefore(']')
+    } else {
+        authority.substringBefore(':')
+    }
+    return host.takeIf { it.isNotBlank() }
+}
+
+internal fun transportTag(protocol: DnsProtocol): String = when (protocol) {
+    DnsProtocol.DOT -> "DoT"
+    DnsProtocol.DOH -> "DoH"
+    DnsProtocol.DOH3 -> "DoH3"
+    DnsProtocol.DOQ -> "DoQ"
+    DnsProtocol.ODOH -> "ODoH"
+    DnsProtocol.PLAIN -> "Plain"
+}
 
 /**
  * Turns the individual check results into a single 0-100 "interference" figure.
@@ -282,6 +335,21 @@ class PrivateDnsToolsViewModel(
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
+    /** Keeps a debounced reload alive even if the user leaves the screen right after a toggle. */
+    private val protectionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var protectionReloadJob: Job? = null
+    private var diagnosticsJob: Job? = null
+    private var autoFixJob: Job? = null
+
+    private data class ActivityBase(
+        val counters: ActivityCounters,
+        val securityIds: Set<String>
+    )
+
+    private companion object {
+        const val PROTECTION_RELOAD_DEBOUNCE_MS = 450L
+    }
+
     init {
         viewModelScope.launch {
             val allowInStore = appPrefs.filter.storeUseDefaultFilters.firstOrNull() == true
@@ -297,28 +365,57 @@ class PrivateDnsToolsViewModel(
         vpn == VpnState.RUNNING || root == VpnState.RUNNING
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    private val securityFilterIds: StateFlow<Set<String>> = filterListDao.getAll()
+        .map { lists ->
+            lists.filter { it.category.equals(FilterList.CATEGORY_SECURITY, ignoreCase = true) }
+                .map { it.id.toString() }
+                .toSet()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     val activity: StateFlow<ActivityUiState> = combine(
         combine(
             dnsLogDao.getTotalSince(todayStart),
             dnsLogDao.getBlockedSince(todayStart),
-            dnsLogDao.getSecurityBlockedSince(todayStart),
-            dnsLogDao.getUniqueAppsSince(todayStart)
-        ) { total, blocked, security, apps ->
-            ActivityCounters(total = total, blocked = blocked, security = security, apps = apps)
+            dnsLogDao.getUniqueAppsSince(todayStart),
+            dnsLogDao.getBlockReasonStatsSince(todayStart),
+            securityFilterIds
+        ) { total, blocked, apps, rawReasons, securityIds ->
+            val security = rawReasons.sumOf { stat ->
+                val sources = BlockSource.resolveSources(stat.blockedBy, securityIds)
+                if (BlockSource.SECURITY in sources || BlockSource.FIREWALL in sources) {
+                    stat.count.toLong()
+                } else {
+                    0L
+                }
+            }.toInt()
+            ActivityBase(
+                counters = ActivityCounters(
+                    total = total,
+                    blocked = blocked,
+                    security = security,
+                    apps = apps
+                ),
+                securityIds = securityIds
+            )
         },
         dnsLogDao.getRecentLogs(300),
         _activityFilter
-    ) { counters, logs, filter ->
+    ) { base, logs, filter ->
         ActivityUiState(
-            counters = counters,
-            entries = logs.filter { matchesActivityFilter(it, filter) },
-            filter = filter
+            counters = base.counters,
+            entries = logs.filter { matchesActivityFilter(it, filter, base.securityIds) },
+            filter = filter,
+            securityFilterIds = base.securityIds
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActivityUiState())
 
-    val protection: StateFlow<ProtectionUiState> = filterListDao.getAll()
-        .map { lists -> buildProtectionState(lists) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProtectionUiState())
+    val protection: StateFlow<ProtectionUiState> = combine(
+        filterListDao.getAll(),
+        filterListRepository.domainCountFlow
+    ) { lists, compiledDomains ->
+        buildProtectionState(lists, compiledDomains.toLong())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProtectionUiState())
 
     fun selectTab(tab: DnsDashboardTab) {
         _tab.value = tab
@@ -330,8 +427,8 @@ class PrivateDnsToolsViewModel(
 
     fun toggleProtectionList(list: FilterList) {
         viewModelScope.launch {
-            filterListDao.setEnabled(list.id, !list.isEnabled)
-            afterProtectionChange()
+            filterListDao.toggleEnabled(list.id)
+            scheduleProtectionReload()
         }
     }
 
@@ -340,7 +437,7 @@ class PrivateDnsToolsViewModel(
             group.lists.forEach { list ->
                 if (list.isEnabled != enabled) filterListDao.setEnabled(list.id, enabled)
             }
-            afterProtectionChange()
+            scheduleProtectionReload()
         }
     }
 
@@ -351,7 +448,7 @@ class PrivateDnsToolsViewModel(
                 val enabled = protectionGroupId(list.category) in RECOMMENDED_GROUPS
                 if (list.isEnabled != enabled) filterListDao.setEnabled(list.id, enabled)
             }
-            afterProtectionChange()
+            scheduleProtectionReload()
         }
     }
 
@@ -360,20 +457,32 @@ class PrivateDnsToolsViewModel(
             filterListDao.getAllSync()
                 .filter { it.isEnabled }
                 .forEach { filterListDao.setEnabled(it.id, false) }
-            afterProtectionChange()
+            scheduleProtectionReload()
         }
     }
 
-    private suspend fun afterProtectionChange() {
-        filterListRepository.loadAllEnabledFilters()
-        ServiceController.requestRestart(getApplication<Application>())
+    /**
+     * Rapid toggles used to trigger one full recompile and tunnel restart per tap.
+     * Coalesce them into a single trailing reload instead.
+     */
+    private fun scheduleProtectionReload() {
+        protectionReloadJob?.cancel()
+        protectionReloadJob = protectionScope.launch {
+            delay(PROTECTION_RELOAD_DEBOUNCE_MS)
+            filterListRepository.loadAllEnabledFilters()
+            ServiceController.requestRestart(getApplication())
+        }
     }
 
     /* ---------------------------- diagnostics ---------------------------- */
 
     fun runDiagnostics() {
-        if (_diagnostics.value.running) return
-        viewModelScope.launch {
+        if (_diagnostics.value.running || diagnosticsJob?.isActive == true) return
+        diagnosticsJob = viewModelScope.launch {
+            // AutoFix also opens probe sockets; let it finish first so the two
+            // runs never measure each other's traffic.
+            autoFixJob?.takeIf { it.isActive }?.join()
+
             _diagnostics.update {
                 it.copy(
                     running = true,
@@ -392,25 +501,65 @@ class PrivateDnsToolsViewModel(
 
             val protocol = appPrefs.dnsProtocol.first()
             val upstream = appPrefs.upstreamDns.first()
-            val dotHost = if (protocol == DnsProtocol.DOT && PrivateDnsHostnames.isValid(upstream)) {
-                upstream
-            } else {
-                com.encrypteddns.app.data.entities.PrivateDnsCatalog.AUTOMATIC_HOST
+            val dohUrl = appPrefs.dohUrl.first()
+            val probeHost = transportProbeHost(protocol, upstream, dohUrl)
+            when {
+                protocol == DnsProtocol.PLAIN || probeHost == null -> {
+                    // Plain DNS has no encrypted handshake to measure.
+                    setCheck("dot", CheckStatus.SKIP, tag = transportTag(protocol))
+                }
+                protocol == DnsProtocol.DOT -> {
+                    val dot = PrivateDnsLatencyTester.measure(probeHost)
+                    setCheck("dot", statusForLatency(dot, warnAboveMs = 250), dot, transportTag(protocol))
+                }
+                else -> {
+                    // DoH/DoH3/ODoH/DoQ all live behind the resolver hostname;
+                    // check host reachability on the HTTPS port instead of
+                    // pretending a DoT handshake is meaningful for them.
+                    val reachable = PrivateDnsHealthChecker.tcpConnect(probeHost, 443)
+                    setCheck("dot", statusForLatency(reachable, warnAboveMs = 500), reachable, transportTag(protocol))
+                }
             }
-            val dot = PrivateDnsLatencyTester.measure(dotHost)
-            setCheck("dot", statusForLatency(dot, warnAboveMs = 250), dot)
 
-            val running = vpnRunning.value
-            setCheck("vpn", if (running) CheckStatus.OK else CheckStatus.FAIL)
+            // "Protection tunnel" reports the optional ad-blocking VPN. With
+            // protection switched off it is a configuration choice, not a DNS
+            // fault, so show Skipped instead of a misleading red failure.
+            val protectionWanted = appPrefs.vpnEnabled.first()
+            val tunnelState = AdBlockVpnService.state.first()
+            val tunnelStatus = when {
+                !protectionWanted -> CheckStatus.SKIP
+                vpnRunning.value -> CheckStatus.OK
+                tunnelState == VpnState.STARTING || tunnelState == VpnState.RESTARTING ->
+                    CheckStatus.WARN
+                else -> CheckStatus.FAIL
+            }
+            setCheck(
+                "vpn",
+                tunnelStatus,
+                tag = if (protectionWanted) {
+                    null
+                } else {
+                    getApplication<Application>().getString(R.string.private_dns_check_vpn_off)
+                }
+            )
 
             val system = PrivateDnsSystem.read(getApplication())
+            val systemBypassesFiltering =
+                system.mode == SystemPrivateDnsMode.HOSTNAME && vpnRunning.value
             setCheck(
                 "system",
-                // The app resolves through its own tunnel, so Android's system
-                // Private DNS being off is a normal configuration, not a fault.
-                when (system.mode) {
-                    SystemPrivateDnsMode.UNKNOWN -> CheckStatus.WARN
+                when {
+                    system.mode == SystemPrivateDnsMode.UNKNOWN -> CheckStatus.WARN
+                    // Custom Android Private DNS takes precedence over the VPN
+                    // resolver, so filtering does not apply until it is off.
+                    systemBypassesFiltering -> CheckStatus.WARN
                     else -> CheckStatus.OK
+                },
+                tag = if (systemBypassesFiltering) {
+                    getApplication<Application>()
+                        .getString(R.string.private_dns_check_system_bypass)
+                } else {
+                    null
                 }
             )
 
@@ -432,11 +581,16 @@ class PrivateDnsToolsViewModel(
         }
     }
 
-    private fun setCheck(id: String, status: CheckStatus, latencyMs: Long? = null) {
+    private fun setCheck(
+        id: String,
+        status: CheckStatus,
+        latencyMs: Long? = null,
+        tag: String? = null
+    ) {
         _diagnostics.update { current ->
             current.copy(
                 checks = current.checks.map { check ->
-                    if (check.id == id) check.copy(status = status, latencyMs = latencyMs) else check
+                    if (check.id == id) check.copy(status = status, latencyMs = latencyMs, tag = tag) else check
                 }
             )
         }
@@ -451,9 +605,11 @@ class PrivateDnsToolsViewModel(
     /* ------------------------------ AutoFix ------------------------------ */
 
     fun runAutoFix() {
-        if (_autoFix.value.running) return
-        viewModelScope.launch {
-            _autoFix.value = AutoFixState(running = true, steps = defaultAutoFixSteps())
+        if (_autoFix.value.running || autoFixJob?.isActive == true) return
+        _autoFix.value = AutoFixState(running = true, steps = defaultAutoFixSteps())
+        autoFixJob = viewModelScope.launch {
+            // Let a diagnostics run finish before taking over the network probes.
+            diagnosticsJob?.takeIf { it.isActive }?.join()
             val app = getApplication<Application>()
 
             setStep("internet", AutoFixStepState.RUNNING)
@@ -534,15 +690,27 @@ class PrivateDnsToolsViewModel(
             setStep("verify", AutoFixStepState.DONE, "$verified ms")
 
             setStep("protect", AutoFixStepState.RUNNING)
-            if (vpnRunning.value) {
-                setStep("protect", AutoFixStepState.DONE)
-            } else {
+            val protectionWanted = appPrefs.vpnEnabled.first()
+            if (!protectionWanted) {
+                // Protection is a user choice; "Skipped" matches Diagnostics.
                 setStep("protect", AutoFixStepState.SKIPPED)
+            } else {
+                // The settings apply above restarts the tunnel, so give it a
+                // moment to come back instead of flashing a misleading skip.
+                val running = withTimeoutOrNull(4_000) {
+                    vpnRunning.first { it }
+                } ?: false
+                setStep(
+                    "protect",
+                    if (running) AutoFixStepState.DONE else AutoFixStepState.FAILED
+                )
             }
 
             finishAutoFix(success = true)
             _messages.emit(app.getString(R.string.private_dns_autofix_done, bestHost, verified))
-            runDiagnostics()
+            // Start from a sibling coroutine: runDiagnostics() waits for the
+            // AutoFix job, so calling it inline would make it join itself.
+            viewModelScope.launch { runDiagnostics() }
         }
     }
 
@@ -561,25 +729,42 @@ class PrivateDnsToolsViewModel(
             it.copy(running = false, finished = true, success = success)
         }
     }
+
+    override fun onCleared() {
+        protectionReloadJob?.cancel()
+        protectionScope.cancel()
+        super.onCleared()
+    }
 }
 
 /* ------------------------------------------------------------------ */
 /* Pure helpers                                                        */
 /* ------------------------------------------------------------------ */
 
-internal fun matchesActivityFilter(entry: DnsLogEntry, filter: ActivityFilter): Boolean = when (filter) {
+internal fun matchesActivityFilter(
+    entry: DnsLogEntry,
+    filter: ActivityFilter,
+    securityFilterIds: Set<String> = emptySet()
+): Boolean = when (filter) {
     ActivityFilter.ALL -> true
     ActivityFilter.BLOCKED -> entry.isBlocked
     ActivityFilter.ALLOWED -> !entry.isBlocked
-    ActivityFilter.SECURITY -> entry.isBlocked && isSecurityBlock(entry)
+    ActivityFilter.SECURITY -> isSecurityBlock(entry, securityFilterIds)
 }
 
-internal fun isSecurityBlock(entry: DnsLogEntry): Boolean {
-    val reason = entry.blockedBy.uppercase()
-    return reason.contains("SECURITY") || reason.contains("FIREWALL")
+internal fun isSecurityBlock(
+    entry: DnsLogEntry,
+    securityFilterIds: Set<String> = emptySet()
+): Boolean {
+    if (!entry.isBlocked) return false
+    val sources = BlockSource.resolveSources(entry.blockedBy, securityFilterIds)
+    return BlockSource.SECURITY in sources || BlockSource.FIREWALL in sources
 }
 
-private fun buildProtectionState(lists: List<FilterList>): ProtectionUiState {
+private fun buildProtectionState(
+    lists: List<FilterList>,
+    compiledDomainCount: Long = 0L
+): ProtectionUiState {
     val groups = lists
         .groupBy { protectionGroupId(it.category) }
         .map { (id, members) ->
@@ -593,11 +778,14 @@ private fun buildProtectionState(lists: List<FilterList>): ProtectionUiState {
         .sortedBy { group -> PROTECTION_GROUP_ORDER.indexOf(group.id).let { if (it < 0) 99 else it } }
 
     val security = groups.firstOrNull { it.id == "security" }
+    val enabledDomainTotal = lists.filter { it.isEnabled }.sumOf { it.domainCount.toLong() }
     return ProtectionUiState(
         groups = groups,
         enabledCount = lists.count { it.isEnabled },
         totalCount = lists.size,
-        domainCount = lists.filter { it.isEnabled }.sumOf { it.domainCount.toLong() },
+        // Prefer the real compiled rule count; fall back to database stats
+        // before the engine has finished loading.
+        domainCount = if (compiledDomainCount > 0L) compiledDomainCount else enabledDomainTotal,
         securityEnabled = security?.enabledCount ?: 0,
         securityTotal = security?.lists?.size ?: 0
     )

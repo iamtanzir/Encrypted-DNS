@@ -84,6 +84,7 @@
     <string name="root_proxy_start_failed_text">Could not get root access to start protection. Tap Enable to retry.</string>
     <string name="private_dns_warning_title">Private DNS is on</string>
     <string name="private_dns_warning_text">Android Private DNS bypasses Encrypted DNS, so filtering may not apply. Set Private DNS to Off or Automatic in system settings.</string>
+    <string name="private_dns_warning_action">Fix</string>
     <string name="status_disconnecting">Disconnecting</string>
     <string name="vpn_notification_stopping">Encrypted DNS is stopping</string>
     <string name="vpn_notification_stopping_text">Closing VPN tunnel…</string>

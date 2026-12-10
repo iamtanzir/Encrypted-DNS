@@ -63,21 +63,8 @@ interface DnsLogDao {
     @Query("SELECT COUNT(*) FROM dns_logs WHERE isBlocked = 1 AND timestamp > :since")
     fun getBlockedSince(since: Long): Flow<Int>
 
-    @Query(
-        """
-        SELECT COUNT(*) FROM dns_logs
-        WHERE isBlocked = 1
-          AND timestamp > :since
-          AND (UPPER(blockedBy) LIKE '%SECURITY%' OR UPPER(blockedBy) LIKE '%FIREWALL%')
-        """
-    )
-    fun getSecurityBlockedSince(since: Long): Flow<Int>
-
     @Query("SELECT COUNT(DISTINCT appName) FROM dns_logs WHERE appName != '' AND timestamp > :since")
     fun getUniqueAppsSince(since: Long): Flow<Int>
-
-    @Query("SELECT COUNT(DISTINCT domain) FROM dns_logs WHERE timestamp > :since")
-    fun getUniqueDomainsSince(since: Long): Flow<Int>
 
     @Query("SELECT COALESCE(SUM(CASE WHEN isBlocked = 1 THEN 1 ELSE 0 END), 0) AS blocked, COUNT(*) AS total FROM dns_logs")
     suspend fun getWidgetStats(): WidgetStats
@@ -227,8 +214,8 @@ interface DnsLogDao {
     @Query(
         """
         SELECT COUNT(*) FROM dns_logs WHERE isBlocked = 1
-        AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+        AND (INSTR(',' || UPPER(blockedBy) || ',', ',' || UPPER(:reason) || ',') > 0
+             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE UPPER(category) = UPPER(:reason)))
         """
     )
     fun getBlockedCountByReason(reason: String): Flow<Int>
@@ -236,8 +223,8 @@ interface DnsLogDao {
     @Query(
         """
         SELECT COUNT(*) FROM dns_logs WHERE isBlocked = 1 AND timestamp > :since
-        AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+        AND (INSTR(',' || UPPER(blockedBy) || ',', ',' || UPPER(:reason) || ',') > 0
+             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE UPPER(category) = UPPER(:reason)))
         """
     )
     fun getBlockedCountByReasonSince(reason: String, since: Long): Flow<Int>
@@ -245,8 +232,8 @@ interface DnsLogDao {
     @Query(
         """
         SELECT * FROM dns_logs WHERE isBlocked = 1
-        AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+        AND (INSTR(',' || UPPER(blockedBy) || ',', ',' || UPPER(:reason) || ',') > 0
+             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE UPPER(category) = UPPER(:reason)))
         ORDER BY timestamp DESC
         LIMIT :limit
         """
@@ -256,8 +243,8 @@ interface DnsLogDao {
     @Query(
         """
         SELECT * FROM dns_logs WHERE isBlocked = 1 AND timestamp > :since
-        AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+        AND (INSTR(',' || UPPER(blockedBy) || ',', ',' || UPPER(:reason) || ',') > 0
+             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE UPPER(category) = UPPER(:reason)))
         ORDER BY timestamp DESC
         LIMIT :limit
         """

@@ -37,7 +37,7 @@ data class PrivateDnsProvider(
 enum class PrivateDnsMode { OFF, AUTOMATIC, HOSTNAME, CUSTOM }
 
 object PrivateDnsCatalog {
-    const val UPDATED = "2026-11-10"
+    const val UPDATED = "2026-12-10"
     const val SOURCE_JSON_URL = "https://iamtanzir.github.io/DNS-Server-List/data/dns-servers.json"
     const val SOURCE_JSON_FALLBACK_URL =
         "https://raw.githubusercontent.com/iamtanzir/DNS-Server-List/main/data/dns-servers.json"
@@ -361,7 +361,7 @@ object PrivateDnsCatalog {
                     protocol = "dot+doh",
                     filters = listOf("none"),
                     region = "global",
-                    dohUrl = "https://p0.freedns.controld.com/dns-query",
+                    dohUrl = "https://freedns.controld.com/p0",
                     ipv4 = listOf("76.76.2.0", "76.76.10.0"),
                     notes = ""
                 ),
@@ -375,7 +375,7 @@ object PrivateDnsCatalog {
                     protocol = "dot+doh",
                     filters = listOf("malware"),
                     region = "global",
-                    dohUrl = "https://p1.freedns.controld.com/dns-query",
+                    dohUrl = "https://freedns.controld.com/p1",
                     ipv4 = listOf("76.76.2.1", "76.76.10.1"),
                     notes = ""
                 ),
@@ -389,9 +389,9 @@ object PrivateDnsCatalog {
                     protocol = "dot+doh",
                     filters = listOf("malware", "ads"),
                     region = "global",
-                    dohUrl = "https://p2.freedns.controld.com/dns-query",
+                    dohUrl = "https://freedns.controld.com/p2",
                     ipv4 = listOf("76.76.2.2", "76.76.10.2"),
-                    notes = ""
+                    notes = "Strongest free tier for blocking in-app ads"
                 ),
                 PrivateDnsHost(
                     providerId = "controld",
@@ -403,7 +403,7 @@ object PrivateDnsCatalog {
                     protocol = "dot+doh",
                     filters = listOf("malware", "ads", "social"),
                     region = "global",
-                    dohUrl = "https://p3.freedns.controld.com/dns-query",
+                    dohUrl = "https://freedns.controld.com/p3",
                     ipv4 = listOf("76.76.2.3", "76.76.10.3"),
                     notes = "Also blocks TikTok/Instagram/Facebook entirely — use ShortsGuard if you need those apps"
                 ),
@@ -434,6 +434,34 @@ object PrivateDnsCatalog {
                     dohUrl = "https://freedns.controld.com/uncensored",
                     ipv4 = listOf("76.76.2.5", "76.76.10.5"),
                     notes = "No filtering"
+                ),
+                PrivateDnsHost(
+                    providerId = "controld",
+                    providerName = "ControlD (Free DNS)",
+                    providerWebsite = "https://controld.com",
+                    privacy = "minimal-log",
+                    host = "x-oisd.freedns.controld.com",
+                    label = "OISD Full blocklist",
+                    protocol = "dot+doh",
+                    filters = listOf("malware", "ads"),
+                    region = "global",
+                    dohUrl = "https://freedns.controld.com/x-oisd",
+                    ipv4 = listOf("76.76.2.32", "76.76.10.32"),
+                    notes = "OISD full list: ads, trackers, phishing with few false positives"
+                ),
+                PrivateDnsHost(
+                    providerId = "controld",
+                    providerName = "ControlD (Free DNS)",
+                    providerWebsite = "https://controld.com",
+                    privacy = "minimal-log",
+                    host = "x-oisd-basic.freedns.controld.com",
+                    label = "OISD Basic blocklist",
+                    protocol = "dot+doh",
+                    filters = listOf("malware", "ads"),
+                    region = "global",
+                    dohUrl = "https://freedns.controld.com/x-oisd-basic",
+                    ipv4 = listOf("76.76.2.33", "76.76.10.33"),
+                    notes = "Smaller OISD variant focused on ads and mobile app ads"
                 ),
             )
         ),
@@ -653,6 +681,20 @@ object PrivateDnsCatalog {
                     ipv4 = listOf("208.67.222.123", "208.67.220.123"),
                     notes = "Family-safe OpenDNS tier"
                 ),
+                PrivateDnsHost(
+                    providerId = "opendns",
+                    providerName = "OpenDNS (Cisco Umbrella)",
+                    providerWebsite = "https://www.opendns.com",
+                    privacy = "minimal-log",
+                    host = "sandbox.opendns.com",
+                    label = "Sandbox (unfiltered)",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "global",
+                    dohUrl = "https://doh.sandbox.opendns.com/dns-query",
+                    ipv4 = listOf("208.67.222.2", "208.67.220.2"),
+                    notes = "No filtering, useful as a baseline"
+                ),
             )
         ),
         PrivateDnsProvider(
@@ -804,6 +846,20 @@ object PrivateDnsCatalog {
                     dohUrl = "https://dns.bebasid.com/dns-query",
                     ipv4 = listOf("103.155.191.184", "51.79.168.220"),
                     notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "bebasid",
+                    providerName = "BebasDNS (BebasID)",
+                    providerWebsite = "https://bebasid.com",
+                    privacy = "unknown",
+                    host = "unfiltered.dns.bebasid.com",
+                    label = "Unfiltered",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "indonesia",
+                    dohUrl = "https://dns.bebasid.com/dns-query",
+                    ipv4 = listOf("103.155.191.184", "51.79.168.220"),
+                    notes = "No blocking"
                 ),
             )
         ),
@@ -1104,6 +1160,20 @@ object PrivateDnsCatalog {
                     dohUrl = null,
                     ipv4 = listOf(),
                     notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "dnsforfamily",
+                    providerName = "DNS For Family",
+                    providerWebsite = "https://dnsforfamily.com",
+                    privacy = "unknown",
+                    host = "dns-doh.dnsforfamily.com",
+                    label = "Family Filter (DoH)",
+                    protocol = "doh",
+                    filters = listOf("adult"),
+                    region = "global",
+                    dohUrl = "https://dns-doh.dnsforfamily.com/dns-query",
+                    ipv4 = listOf("94.130.180.225", "78.47.64.161"),
+                    notes = "DoH-only endpoint for apps that cannot use Android Private DNS"
                 ),
             )
         ),
@@ -1463,6 +1533,288 @@ object PrivateDnsCatalog {
                     region = "sweden",
                     dohUrl = "https://dns.njal.la/dns-query",
                     ipv4 = listOf(),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "andrews-arnold",
+            name = "Andrews & Arnold",
+            website = "https://www.aa.net.uk/dns/",
+            privacy = "no-log",
+            notes = "Independent UK ISP resolver with DNSSEC validation and a published no-logging policy.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "andrews-arnold",
+                    providerName = "Andrews & Arnold",
+                    providerWebsite = "https://www.aa.net.uk/dns/",
+                    privacy = "no-log",
+                    host = "dns.aa.net.uk",
+                    label = "Standard",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "global",
+                    dohUrl = "https://dns.aa.net.uk/dns-query",
+                    ipv4 = listOf("217.169.20.22"),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "adfilter",
+            name = "AdFilter",
+            website = "https://adfilter.com/",
+            privacy = "no-log",
+            notes = "Australian community resolver that blocks ads, trackers and malware with no persistent logs.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "adfilter",
+                    providerName = "AdFilter",
+                    providerWebsite = "https://adfilter.com/",
+                    privacy = "no-log",
+                    host = "adl.adfilter.net",
+                    label = "Adelaide",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware"),
+                    region = "australia",
+                    dohUrl = "https://adl.adfilter.net/dns-query",
+                    ipv4 = listOf("103.249.238.124"),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "adfilter",
+                    providerName = "AdFilter",
+                    providerWebsite = "https://adfilter.com/",
+                    privacy = "no-log",
+                    host = "per.adfilter.net",
+                    label = "Perth",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware"),
+                    region = "australia",
+                    dohUrl = "https://per.adfilter.net/dns-query",
+                    ipv4 = listOf("203.29.241.7"),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "adfilter",
+                    providerName = "AdFilter",
+                    providerWebsite = "https://adfilter.com/",
+                    privacy = "no-log",
+                    host = "syd.adfilter.net",
+                    label = "Sydney",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware"),
+                    region = "australia",
+                    dohUrl = "https://syd.adfilter.net/dns-query",
+                    ipv4 = listOf("112.213.32.219"),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "openbld",
+            name = "OpenBLD.net",
+            website = "https://openbld.net/",
+            privacy = "minimal-log",
+            notes = "Anycast DoH/DoT resolvers with ~1M ad, tracker and malware domains blocked. Logs are kept briefly for DDoS mitigation only.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "openbld",
+                    providerName = "OpenBLD.net",
+                    providerWebsite = "https://openbld.net/",
+                    privacy = "minimal-log",
+                    host = "ada.openbld.net",
+                    label = "ADA (ads, trackers, malware)",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware"),
+                    region = "global",
+                    dohUrl = "https://ada.openbld.net/dns-query",
+                    ipv4 = listOf(),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "openbld",
+                    providerName = "OpenBLD.net",
+                    providerWebsite = "https://openbld.net/",
+                    privacy = "minimal-log",
+                    host = "ric.openbld.net",
+                    label = "RIC (relaxed filtering)",
+                    protocol = "dot+doh",
+                    filters = listOf("ads"),
+                    region = "global",
+                    dohUrl = "https://ric.openbld.net/dns-query",
+                    ipv4 = listOf(),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "joindns4",
+            name = "JoinDNS4.eu",
+            website = "https://joindns4.eu/",
+            privacy = "no-log",
+            notes = "European non-profit DNS4EU service with protective, ad-blocking, child-safe and unfiltered tiers.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "joindns4",
+                    providerName = "JoinDNS4.eu",
+                    providerWebsite = "https://joindns4.eu/",
+                    privacy = "no-log",
+                    host = "protective.joindns4.eu",
+                    label = "Protective (malware & phishing)",
+                    protocol = "dot+doh",
+                    filters = listOf("malware"),
+                    region = "europe",
+                    dohUrl = "https://protective.joindns4.eu/dns-query",
+                    ipv4 = listOf("86.54.11.1", "86.54.11.201"),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "joindns4",
+                    providerName = "JoinDNS4.eu",
+                    providerWebsite = "https://joindns4.eu/",
+                    privacy = "no-log",
+                    host = "child.joindns4.eu",
+                    label = "Child (malware & adult)",
+                    protocol = "dot+doh",
+                    filters = listOf("malware", "adult"),
+                    region = "europe",
+                    dohUrl = "https://child.joindns4.eu/dns-query",
+                    ipv4 = listOf("86.54.11.12", "86.54.11.212"),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "joindns4",
+                    providerName = "JoinDNS4.eu",
+                    providerWebsite = "https://joindns4.eu/",
+                    privacy = "no-log",
+                    host = "noads.joindns4.eu",
+                    label = "No ads (malware & ads)",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware"),
+                    region = "europe",
+                    dohUrl = "https://noads.joindns4.eu/dns-query",
+                    ipv4 = listOf("86.54.11.13", "86.54.11.213"),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "joindns4",
+                    providerName = "JoinDNS4.eu",
+                    providerWebsite = "https://joindns4.eu/",
+                    privacy = "no-log",
+                    host = "child-noads.joindns4.eu",
+                    label = "Child + no ads",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware", "adult"),
+                    region = "europe",
+                    dohUrl = "https://child-noads.joindns4.eu/dns-query",
+                    ipv4 = listOf("86.54.11.11", "86.54.11.211"),
+                    notes = ""
+                ),
+                PrivateDnsHost(
+                    providerId = "joindns4",
+                    providerName = "JoinDNS4.eu",
+                    providerWebsite = "https://joindns4.eu/",
+                    privacy = "no-log",
+                    host = "unfiltered.joindns4.eu",
+                    label = "Unfiltered",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "europe",
+                    dohUrl = "https://unfiltered.joindns4.eu/dns-query",
+                    ipv4 = listOf("86.54.11.100", "86.54.11.200"),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "applied-privacy",
+            name = "Applied Privacy",
+            website = "https://www.applied-privacy.net/",
+            privacy = "no-log",
+            notes = "Austrian privacy project offering a no-log DoH and DoT resolver.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "applied-privacy",
+                    providerName = "Applied Privacy",
+                    providerWebsite = "https://www.applied-privacy.net/",
+                    privacy = "no-log",
+                    host = "dot1.applied-privacy.net",
+                    label = "DoT / DoH",
+                    protocol = "dot+doh",
+                    filters = listOf("none"),
+                    region = "europe",
+                    dohUrl = "https://doh.applied-privacy.net/query",
+                    ipv4 = listOf(),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "cert-ee",
+            name = "CERT-EE DNS",
+            website = "https://www.cert.ee/",
+            privacy = "no-log",
+            notes = "Estonian CERT public resolver that blocks malware and phishing domains.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "cert-ee",
+                    providerName = "CERT-EE DNS",
+                    providerWebsite = "https://www.cert.ee/",
+                    privacy = "no-log",
+                    host = "dns.cert.ee",
+                    label = "Malware & phishing blocking",
+                    protocol = "dot+doh",
+                    filters = listOf("malware"),
+                    region = "europe",
+                    dohUrl = "https://dns.cert.ee/dns-query",
+                    ipv4 = listOf(),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "onedns",
+            name = "OneDNS",
+            website = "https://www.onedns.net/",
+            privacy = "unknown",
+            notes = "Chinese public resolver with ad and malware filtering. DoH is served on 443.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "onedns",
+                    providerName = "OneDNS",
+                    providerWebsite = "https://www.onedns.net/",
+                    privacy = "unknown",
+                    host = "dot.onedns.net",
+                    label = "Filtered (ads & malware)",
+                    protocol = "dot+doh",
+                    filters = listOf("ads", "malware"),
+                    region = "china",
+                    dohUrl = "https://doh.onedns.net/dns-query",
+                    ipv4 = listOf("52.80.66.66", "117.50.22.22"),
+                    notes = ""
+                ),
+            )
+        ),
+        PrivateDnsProvider(
+            id = "caliph",
+            name = "Caliph DNS",
+            website = "https://dns.caliph.dev/",
+            privacy = "unknown",
+            notes = "Indonesian public resolver that enforces SafeSearch and blocks adult content.",
+            hosts = listOf(
+                PrivateDnsHost(
+                    providerId = "caliph",
+                    providerName = "Caliph DNS",
+                    providerWebsite = "https://dns.caliph.dev/",
+                    privacy = "unknown",
+                    host = "dns.caliph.dev",
+                    label = "SafeSearch (adult blocking)",
+                    protocol = "dot+doh",
+                    filters = listOf("adult"),
+                    region = "indonesia",
+                    dohUrl = "https://dns.caliph.dev/dns-query",
+                    ipv4 = listOf("160.19.167.150"),
                     notes = ""
                 ),
             )

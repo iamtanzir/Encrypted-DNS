@@ -92,7 +92,7 @@ fun FilterItem(
                         )
                     }
                 }
-            } else if (filter.category.isNotBlank() && filter.category != FilterList.CATEGORY_AD) {
+            } else if (filter.category.isNotBlank() && !filter.category.equals(FilterList.CATEGORY_AD, ignoreCase = true)) {
                 Box(
                     modifier = Modifier
                         .padding(top = 2.dp)

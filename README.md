@@ -13,7 +13,7 @@
 - **Two routing modes** — system-wide blocking through Android `VpnService` (no root) or a root proxy using `iptables` redirection.
 - **DNS filtering engine** — every query is matched against compressed Trie/Bloom filters in memory, so blocking is instant and offline.
 - **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS, DNS-over-QUIC and Oblivious DoH resolvers, with automatic fallback.
-- **Private DNS directory** - an Android Private DNS-style screen (Off / Automatic / provider hostname) with 70+ live-verified DoT resolvers, searchable, filterable, with per-resolver latency testing, hostname copy, in-app refresh, a diagnostics interference score, one-tap AutoFix, a today activity feed and grouped blocklist management.
+- **Private DNS directory** - an Android Private DNS-style screen (Off / Automatic / provider hostname) with 90+ live-verified DoT resolvers, searchable, filterable, with per-resolver latency testing, hostname copy, in-app refresh, a diagnostics interference score, one-tap AutoFix, a today activity feed and grouped blocklist management.
 - **HTTPS filtering** — optional userspace TCP/IP stack with per-app MITM for browsers, cosmetic CSS and JS scriptlet injection.
 - **Filter management** — many built-in lists (StevenBlack, AdGuard DNS, EasyList and more), region-aware defaults, and custom filter URLs compiled on-device.
 - **Scheduled updates** — refresh filter lists every 6 / 12 / 24 / 48 hours.
@@ -46,7 +46,7 @@ passthrough list bypass interception.
 
 **Settings → Private DNS** mirrors Android's own Private DNS screen: choose **Off**, **Automatic** (Cloudflare DoT)
 or **Private DNS provider hostname** and type any DoT hostname. Below the mode switch there is a searchable
-directory of 70+ live-verified resolvers, filterable by *encrypted*, *no filtering*, *ad blocking*, *family safe*
+directory of 90+ live-verified resolvers, filterable by *encrypted*, *no filtering*, *ad blocking*, *family safe*
 and *security*. Tapping a DoT row applies that hostname inside the app's VPN, so it works without root and
 without changing the system-wide Private DNS setting.
 
