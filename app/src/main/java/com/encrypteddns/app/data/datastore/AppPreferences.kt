@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.encrypteddns.app.data.datastore.prefs.AppearancePreferences
 import com.encrypteddns.app.data.datastore.prefs.DnsPreferences
 import com.encrypteddns.app.data.datastore.prefs.FilterPreferences
+import com.encrypteddns.app.data.datastore.prefs.KahfGuardPreferences
 import com.encrypteddns.app.data.datastore.prefs.ShadowsocksPreferences
 import com.encrypteddns.app.data.datastore.prefs.TailscalePreferences
 import com.encrypteddns.app.data.datastore.prefs.VpnSecurityPreferences
@@ -40,6 +41,7 @@ class AppPreferences internal constructor(
     val vpnSecurity = VpnSecurityPreferences(dataStore)
     val shadowsocks = ShadowsocksPreferences(dataStore)
     val tailscale = TailscalePreferences(dataStore)
+    val kahfGuard = KahfGuardPreferences(dataStore)
 
     companion object {
         const val ROUTING_MODE_DIRECT = WireGuardPreferences.ROUTING_MODE_DIRECT
@@ -152,6 +154,7 @@ class AppPreferences internal constructor(
     val logRetentionDays: Flow<Int> get() = vpnSecurity.logRetentionDays
     val firewallEnabled: Flow<Boolean> get() = vpnSecurity.firewallEnabled
     val firewallPromptEnabled: Flow<Boolean> get() = vpnSecurity.firewallPromptEnabled
+    val firewallBlockNewApps: Flow<Boolean> get() = vpnSecurity.firewallBlockNewApps
     val crashReportingEnabled: Flow<Boolean> get() = vpnSecurity.crashReportingEnabled
     val diagnosticLoggingEnabled: Flow<Boolean> get() = vpnSecurity.diagnosticLoggingEnabled
     val hideFromRecents: Flow<Boolean> get() = vpnSecurity.hideFromRecents
@@ -248,6 +251,7 @@ class AppPreferences internal constructor(
     suspend fun setLogRetentionDays(days: Int) = vpnSecurity.setLogRetentionDays(days)
     suspend fun setFirewallEnabled(enabled: Boolean) = vpnSecurity.setFirewallEnabled(enabled)
     suspend fun setFirewallPromptEnabled(enabled: Boolean) = vpnSecurity.setFirewallPromptEnabled(enabled)
+    suspend fun setFirewallBlockNewApps(enabled: Boolean) = vpnSecurity.setFirewallBlockNewApps(enabled)
     suspend fun setHttpsFilteringEnabled(enabled: Boolean) = vpnSecurity.setHttpsFilteringEnabled(enabled)
     suspend fun getHttpsFilteringEnabledSnapshot(): Boolean = vpnSecurity.getHttpsFilteringEnabledSnapshot()
     suspend fun setFilterHttp3(enabled: Boolean) = vpnSecurity.setFilterHttp3(enabled)

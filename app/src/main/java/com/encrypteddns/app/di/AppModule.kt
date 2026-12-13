@@ -99,6 +99,15 @@ val appModule = module {
     // Interactive firewall prompt
     single { com.encrypteddns.app.service.FirewallPromptManager(androidContext(), get()) }
 
+    // Blocks newly installed apps by default when the user enables that option
+    single {
+        com.encrypteddns.app.service.NewAppFirewallMonitor(
+            context = androidContext(),
+            appPrefs = get(),
+            firewallRuleDao = get()
+        )
+    }
+
     // Repository
     single { FilterDownloadManager(androidContext(), get()) }
     single {
@@ -157,6 +166,15 @@ val appModule = module {
         )
     }
     viewModel { StatisticsViewModel(dnsLogDao = get(), filterListDao = get()) }
+    viewModel {
+        com.encrypteddns.app.ui.kahfguard.KahfGuardViewModel(
+            appPrefs = get(),
+            filterListDao = get(),
+            firewallRuleDao = get(),
+            dnsLogDao = get(),
+            application = androidApplication()
+        )
+    }
     viewModel {
         LogViewModel(
             dnsLogDao = get(),
@@ -265,6 +283,13 @@ val appModule = module {
     }
     viewModel {
         com.encrypteddns.app.ui.firewall.prompt.FirewallPromptViewModel(
+            promptManager = get(),
+            application = androidApplication()
+        )
+    }
+    viewModel {
+        com.encrypteddns.app.ui.firewall.settings.FirewallSettingsViewModel(
+            appPrefs = get(),
             promptManager = get(),
             application = androidApplication()
         )

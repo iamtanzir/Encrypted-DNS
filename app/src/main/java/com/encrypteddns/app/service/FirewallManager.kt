@@ -3,9 +3,12 @@ package com.encrypteddns.app.service
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
 import com.encrypteddns.app.data.dao.FirewallRuleDao
 import com.encrypteddns.app.data.datastore.AppPreferences
+import com.encrypteddns.app.data.entities.BedtimeWindow
 import com.encrypteddns.app.data.entities.FirewallRule
+import com.encrypteddns.app.utils.FirewallScheduleTimes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import org.koin.core.context.GlobalContext
@@ -17,8 +20,8 @@ enum class FirewallDecision { BLOCKED, ALLOWED, UNDECIDED }
 
 /**
  * Manages firewall rules and determines whether a given app's traffic
- * should be blocked based on network type (Wi-Fi/Mobile), schedule, and
- * (optionally) an interactive per-app permission prompt.
+ * should be blocked based on network type (Wi-Fi/Mobile/Roaming), per-day
+ * schedules, and (optionally) an interactive per-app permission prompt.
  */
 class FirewallManager(
     private val context: Context,
@@ -29,12 +32,26 @@ class FirewallManager(
 
     // isEnabled = true -> blocked, isEnabled = false -> explicitly allowed by the user
     private val rulesCache = ConcurrentHashMap<String, FirewallRule>()
+
+    // Nightly off-time (Kahf Guard bedtime). When the window is active every
+    // app's DNS is blocked until the window ends, which pauses the internet.
+    @Volatile
+    private var bedtimeWindow: BedtimeWindow? = null
+
     @Volatile
     private var hasLoggedInitialLoad = false
 
     init {
         if (promptEnabled) promptManager?.attach(this)
     }
+
+    /** Updates the nightly pause window without reloading the rule table. */
+    fun setBedtime(window: BedtimeWindow?) {
+        bedtimeWindow = window
+    }
+
+    fun isBedtimeActive(nowMinute: Int = currentMinute()): Boolean =
+        bedtimeWindow?.isActive(nowMinute) == true
 
     /** Load all firewall rules (blocked and explicitly allowed) into memory. */
     suspend fun loadRules() {
@@ -56,8 +73,9 @@ class FirewallManager(
         }
     }
 
-    /** True when the engine must consult [shouldBlock]: a blocking rule exists or prompt mode is on. */
-    fun hasActiveRules(): Boolean = promptEnabled || rulesCache.values.any { it.isEnabled }
+    /** True when the engine must consult [shouldBlock]: a blocking rule, prompt mode or bedtime. */
+    fun hasActiveRules(): Boolean = promptEnabled || bedtimeWindow?.enabled == true ||
+        rulesCache.values.any { it.isEnabled && it.hasBlockingNetwork() }
 
     /**
      * Returns package names currently blocked by enabled rules for the active network
@@ -67,6 +85,18 @@ class FirewallManager(
         for (rule in rulesCache.values) {
             if (rule.isEnabled &&
                 isBlockedOnCurrentNetwork(rule) &&
+                (!rule.scheduleEnabled || isWithinSchedule(rule))
+            ) {
+                add(rule.packageName)
+            }
+        }
+    }
+
+    /** Returns package names currently blocked from accessing local network (LAN) ranges. */
+    fun getLanBlockedPackages(): Set<String> = buildSet {
+        for (rule in rulesCache.values) {
+            if (rule.isEnabled &&
+                rule.blockLan &&
                 (!rule.scheduleEnabled || isWithinSchedule(rule))
             ) {
                 add(rule.packageName)
@@ -90,6 +120,8 @@ class FirewallManager(
      */
     fun shouldBlock(packageName: String): Boolean {
         if (packageName.isEmpty()) return false
+        // Bedtime pauses every app, including explicitly allowed ones.
+        if (isBedtimeActive()) return true
         val rule = rulesCache[packageName] ?: return shouldBlockUndecided(packageName)
         if (!rule.isEnabled) return false
         if (!isBlockedOnCurrentNetwork(rule)) return false
@@ -113,14 +145,34 @@ class FirewallManager(
 
         return when {
             isWifi -> rule.blockWifi
-            isCellular -> rule.blockMobileData
+            isCellular -> rule.blockMobileData || (rule.blockRoaming && isCellularRoaming(cm, caps))
             else -> rule.blockWifi || rule.blockMobileData // Other transports: block if either is set
         }
     }
 
+    @Suppress("DEPRECATION")
+    internal fun isCellularRoaming(
+        cm: ConnectivityManager,
+        caps: NetworkCapabilities,
+        sdkInt: Int = Build.VERSION.SDK_INT
+    ): Boolean = if (sdkInt >= Build.VERSION_CODES.P) {
+        !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING)
+    } else {
+        cm.activeNetworkInfo?.isRoaming == true
+    }
+
     private fun isWithinSchedule(rule: FirewallRule): Boolean {
         val now = Calendar.getInstance()
-        return isWithinSchedule(rule, now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))
+        return isWithinSchedule(
+            rule,
+            now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE),
+            now.get(Calendar.DAY_OF_WEEK)
+        )
+    }
+
+    private fun currentMinute(): Int {
+        val now = Calendar.getInstance()
+        return now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
     }
 
     companion object {
@@ -145,17 +197,31 @@ class FirewallManager(
         private fun defaultPromptManager(): FirewallPromptManager? =
             runCatching { GlobalContext.getOrNull()?.getOrNull<FirewallPromptManager>() }.getOrNull()
 
-        internal fun isWithinSchedule(rule: FirewallRule, currentTime: Int): Boolean {
-            val startTime = rule.scheduleStartHour * 60 + rule.scheduleStartMinute
-            val endTime = rule.scheduleEndHour * 60 + rule.scheduleEndMinute
+        internal fun isWithinSchedule(
+            rule: FirewallRule,
+            currentTime: Int,
+            calendarDay: Int = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+        ): Boolean {
+            // java.util.Calendar: Sunday=1 ... Saturday=7. Convert to Monday-first bitmask.
+            val todayIndex = (calendarDay + 5) % 7
+            val todaySelected = (rule.scheduleDays and (1 shl todayIndex)) != 0
+            val previousDayIndex = (todayIndex + 6) % 7
+            val previousDaySelected = (rule.scheduleDays and (1 shl previousDayIndex)) != 0
+            val previousCalendarDay = if (calendarDay == Calendar.SUNDAY) Calendar.SATURDAY else calendarDay - 1
+            val windows = FirewallScheduleTimes.getForDays(rule, calendarDay, previousCalendarDay)
+            val todayWindow = windows.getValue(calendarDay)
+            val previousWindow = windows.getValue(previousCalendarDay)
+            val continuesFromPreviousDay = previousDaySelected &&
+                previousWindow.startTime > previousWindow.endTime &&
+                currentTime <= previousWindow.endTime
 
-            return if (startTime <= endTime) {
-                // Same day schedule (e.g., 08:00 - 17:00)
-                currentTime in startTime..endTime
+            val activeToday = todaySelected && if (todayWindow.startTime <= todayWindow.endTime) {
+                currentTime in todayWindow.startTime..todayWindow.endTime
             } else {
-                // Overnight schedule (e.g., 22:00 - 06:00)
-                currentTime !in (endTime + 1)..<startTime
+                // An overnight window belongs to the day it started on.
+                currentTime >= todayWindow.startTime
             }
+            return activeToday || continuesFromPreviousDay
         }
     }
 }

@@ -23,10 +23,16 @@ data object FilterKey : NavKey
 data object FireWallKey : NavKey
 
 @Serializable
+data object FirewallSettingsKey : NavKey
+
+@Serializable
 data object DnsProviderKey : NavKey
 
 @Serializable
 data object PrivateDnsKey : NavKey
+
+@Serializable
+data object KahfGuardKey : NavKey
 
 @Serializable
 data object SettingsKey : NavKey

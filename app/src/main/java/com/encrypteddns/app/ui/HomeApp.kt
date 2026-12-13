@@ -58,7 +58,9 @@ import com.encrypteddns.app.ui.data.FilterDetailKey
 import com.encrypteddns.app.ui.data.FilterOverlapKey
 import com.encrypteddns.app.ui.data.FilterKey
 import com.encrypteddns.app.ui.data.FireWallKey
+import com.encrypteddns.app.ui.data.FirewallSettingsKey
 import com.encrypteddns.app.ui.data.HomeKey
+import com.encrypteddns.app.ui.data.KahfGuardKey
 import com.encrypteddns.app.ui.data.HttpsDebugLogsKey
 import com.encrypteddns.app.ui.data.HttpsFilteringKey
 import com.encrypteddns.app.ui.data.HttpsSettingsKey
@@ -87,6 +89,7 @@ import com.encrypteddns.app.ui.filter.FilterSetupScreen
 import com.encrypteddns.app.ui.filter.detail.FilterDetailScreen
 import com.encrypteddns.app.ui.filter.overlap.FilterOverlapScreen
 import com.encrypteddns.app.ui.firewall.FirewallScreen
+import com.encrypteddns.app.ui.firewall.settings.FirewallSettingsScreen
 import com.encrypteddns.app.ui.component.EncryptedDnsNavigationBar
 import com.encrypteddns.app.ui.component.EncryptedDnsNavigationRail
 import com.encrypteddns.app.ui.component.LiquidGlassPreset
@@ -282,6 +285,10 @@ fun HomeApp(
                             showBottomBar = false
                             homeStack.add(ProxyVpnKey)
                         },
+                        onNavigateToKahfGuard = {
+                            showBottomBar = false
+                            homeStack.add(KahfGuardKey)
+                        },
                         onNavigateToFeature = { featureType ->
                             showBottomBar = false
                             when (featureType) {
@@ -337,7 +344,17 @@ fun HomeApp(
                     )
                 }
                 entry<FireWallKey> {
-                    FirewallScreen()
+                    FirewallScreen(
+                        onNavigateToSettings = {
+                            showBottomBar = false
+                            currentBackStack.add(FirewallSettingsKey)
+                        }
+                    )
+                }
+                entry<FirewallSettingsKey> {
+                    FirewallSettingsScreen(
+                        onNavigateBack = { safePop(currentBackStack) }
+                    )
                 }
                 entry<DomainRulesKey> {
                     DomainRulesScreen()
@@ -495,6 +512,19 @@ fun HomeApp(
                     PrivateDnsScreen(
                         onNavigateBack = {
                             safePop(currentBackStack)
+                        }
+                    )
+                }
+                entry<KahfGuardKey> {
+                    com.encrypteddns.app.ui.kahfguard.KahfGuardScreen(
+                        onNavigateBack = { safePop(homeStack) },
+                        onNavigateToApps = {
+                            showBottomBar = true
+                            currentTab = BottomBarScreen.Firewall
+                        },
+                        onNavigateToActivity = {
+                            showBottomBar = false
+                            homeStack.add(StatisticsKey)
                         }
                     )
                 }

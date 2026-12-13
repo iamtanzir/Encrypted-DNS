@@ -14,6 +14,8 @@
 - **DNS filtering engine** — every query is matched against compressed Trie/Bloom filters in memory, so blocking is instant and offline.
 - **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS, DNS-over-QUIC and Oblivious DoH resolvers, with automatic fallback.
 - **Private DNS directory** - an Android Private DNS-style screen (Off / Automatic / provider hostname) with 90+ live-verified DoT resolvers, searchable, filterable, with per-resolver latency testing, hostname copy, in-app refresh, a diagnostics interference score, one-tap AutoFix, a today activity feed and grouped blocklist management.
+- **Kahf Guard family protection** - one-tap Low / Medium / High tiers on the Kahf Guard resolver, enforced SafeSearch and YouTube Restricted Mode, content categories (adult, gambling, scams, piracy, social, ads, malware, bypass), a nightly bedtime pause and a parental PIN.
+- **App firewall** - per-app Wi-Fi / mobile / roaming blocking with day-of-week schedules, per-day time windows, an ask-when-an-app-connects prompt and default-deny for newly installed apps.
 - **HTTPS filtering** — optional userspace TCP/IP stack with per-app MITM for browsers, cosmetic CSS and JS scriptlet injection.
 - **Filter management** — many built-in lists (StevenBlack, AdGuard DNS, EasyList and more), region-aware defaults, and custom filter URLs compiled on-device.
 - **Scheduled updates** — refresh filter lists every 6 / 12 / 24 / 48 hours.

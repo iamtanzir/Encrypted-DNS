@@ -100,11 +100,15 @@ class VpnEngineCoordinator(
             val d9 = async { appPrefs.firewallEnabled.first() }
             val d10 = async { appPrefs.dnsProviderId.first() }
             val d11 = async { appPrefs.odohRelayUrl.first() }
+            val d12 = async { appPrefs.kahfGuard.bedtime.first() }
 
             val firewallEnabled = d9.await()
-            val fwManager = if (firewallEnabled) {
+            val bedtime = d12.await()
+            // Bedtime needs the firewall engine even when no per-app rule exists.
+            val fwManager = if (firewallEnabled || bedtime.enabled) {
                 FirewallManager.create(context, firewallRuleDao, appPrefs).also {
-                    Timber.d("Firewall enabled, rules loaded")
+                    it.setBedtime(bedtime)
+                    Timber.d("Firewall enabled, rules loaded (bedtime=${bedtime.enabled})")
                 }
             } else {
                 null

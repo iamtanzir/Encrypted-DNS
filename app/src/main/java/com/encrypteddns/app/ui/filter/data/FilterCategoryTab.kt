@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Public
@@ -27,6 +28,7 @@ enum class FilterCategoryTab(
     SOCIAL(R.string.filter_category_social, Icons.Outlined.Share),
     ANNOYANCES(R.string.filter_category_annoyances, Icons.Outlined.NotificationsOff),
     SECURITY(R.string.filter_category_security, Icons.Outlined.Security),
+    FAMILY(R.string.filter_category_family, Icons.Outlined.FamilyRestroom),
     REGIONAL(R.string.filter_category_regional, Icons.Outlined.Public),
     OTHER(R.string.filter_category_other, Icons.Outlined.Widgets),
     CUSTOM(R.string.filter_custom, Icons.Outlined.Tune)
@@ -56,7 +58,20 @@ fun FilterList.resolvedCategory(): FilterCategoryTab {
         return FilterCategoryTab.ANNOYANCES
     }
 
-    // 2. Security
+    // 2. Family safety / content blocking
+    if (lowerCat == "family" ||
+        lowerCat == FilterList.CATEGORY_FAMILY.lowercase() ||
+        lowerName.contains("porn") ||
+        lowerName.contains("adult") ||
+        lowerName.contains("nsfw") ||
+        lowerName.contains("gambling") ||
+        lowerName.contains("dating") ||
+        lowerName.contains("piracy")
+    ) {
+        return FilterCategoryTab.FAMILY
+    }
+
+    // 3. Security
     if (lowerCat == "security" ||
         lowerCat == FilterList.CATEGORY_SECURITY.lowercase() ||
         lowerName.contains("security") ||
@@ -70,7 +85,7 @@ fun FilterList.resolvedCategory(): FilterCategoryTab {
         return FilterCategoryTab.SECURITY
     }
 
-    // 3. Privacy
+    // 4. Privacy
     if (lowerCat == "privacy" ||
         lowerName.contains("privacy") ||
         lowerName.contains("tracking") ||
@@ -83,7 +98,7 @@ fun FilterList.resolvedCategory(): FilterCategoryTab {
         return FilterCategoryTab.PRIVACY
     }
 
-    // 4. Social
+    // 5. Social
     if (lowerCat == "social" ||
         lowerName.contains("social") ||
         lowerUrl.contains("social")
@@ -91,7 +106,7 @@ fun FilterList.resolvedCategory(): FilterCategoryTab {
         return FilterCategoryTab.SOCIAL
     }
 
-    // 5. Regional
+    // 6. Regional
     if (lowerCat == "regional" ||
         lowerName.contains("abpvn") ||
         lowerName.contains("hostsvn") ||
@@ -117,11 +132,8 @@ fun FilterList.resolvedCategory(): FilterCategoryTab {
         return FilterCategoryTab.REGIONAL
     }
 
-    // 6. Other
+    // 7. Other
     if (lowerCat == "other" ||
-        lowerName.contains("gambling") ||
-        lowerName.contains("porn") ||
-        lowerName.contains("adult") ||
         lowerName.contains("ultimate") ||
         lowerName.contains("pro++") ||
         lowerName.contains("experimental") ||
@@ -131,7 +143,7 @@ fun FilterList.resolvedCategory(): FilterCategoryTab {
         return FilterCategoryTab.OTHER
     }
 
-    // 7. Ads (default)
+    // 8. Ads (default)
     return FilterCategoryTab.ADS
 }
 

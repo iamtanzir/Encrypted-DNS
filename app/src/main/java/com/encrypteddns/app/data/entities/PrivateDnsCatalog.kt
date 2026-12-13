@@ -311,7 +311,7 @@ object PrivateDnsCatalog {
                     filters = listOf("malware", "adult"),
                     region = "global",
                     dohUrl = "https://low.kahfguard.com/dns-query",
-                    ipv4 = listOf(),
+                    ipv4 = listOf("203.190.10.120"),
                     notes = "Lightest level: known harmful, dangerous and explicitly inappropriate websites. DoT, DoH and DoH3 available."
                 ),
                 PrivateDnsHost(
@@ -325,7 +325,7 @@ object PrivateDnsCatalog {
                     filters = listOf("ads", "malware", "adult"),
                     region = "global",
                     dohUrl = "https://medium.kahfguard.com/dns-query",
-                    ipv4 = listOf(),
+                    ipv4 = listOf("203.190.10.120"),
                     notes = "Recommended. Everything in Low plus enforced SafeSearch on Google & Bing. DoQ and DoH3 also available."
                 ),
                 PrivateDnsHost(
@@ -339,7 +339,7 @@ object PrivateDnsCatalog {
                     filters = listOf("ads", "malware", "adult"),
                     region = "global",
                     dohUrl = "https://high.kahfguard.com/dns-query",
-                    ipv4 = listOf(),
+                    ipv4 = listOf("203.190.10.120"),
                     notes = "Everything in Medium plus YouTube Restricted Mode and comments disabled. Best for children's devices."
                 ),
             )

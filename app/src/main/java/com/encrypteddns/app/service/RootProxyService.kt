@@ -265,9 +265,12 @@ class RootProxyService : Service() {
 
                 // Load firewall rules if enabled
                 val firewallEnabled = appPrefs.firewallEnabled.first()
-                if (firewallEnabled) {
+                val bedtime = appPrefs.kahfGuard.bedtime.first()
+                // Bedtime needs the engine even when no per-app rule exists.
+                if (firewallEnabled || bedtime.enabled) {
                     firewallManager = FirewallManager.create(this@RootProxyService, firewallRuleDao, appPrefs)
-                    Timber.d("Firewall enabled for Root Proxy, rules loaded")
+                        .also { it.setBedtime(bedtime) }
+                    Timber.d("Firewall enabled for Root Proxy, rules loaded (bedtime=${bedtime.enabled})")
                 } else {
                     firewallManager = null
                 }

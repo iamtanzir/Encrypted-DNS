@@ -88,5 +88,9 @@ class EncryptedDnsApplication : Application() {
 
         // Trusted Wi-Fi networks (#197): auto-pause/resume on SSID change.
         com.encrypteddns.app.service.TrustedNetworkManager(this, appPreferences).start()
+
+        // Default-deny rule for apps installed while the firewall is on.
+        val newAppFirewallMonitor: com.encrypteddns.app.service.NewAppFirewallMonitor by inject()
+        newAppFirewallMonitor.start()
     }
 }

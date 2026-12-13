@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +50,7 @@ fun FirewallTopBar(
     onRefresh: () -> Unit,
     onToggleAllUserApps: () -> Unit,
     onToggleAllSystemApps: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showMenuDropdown by remember { mutableStateOf(false) }
@@ -108,6 +110,19 @@ fun FirewallTopBar(
                 expanded = showMenuDropdown,
                 onDismissRequest = { showMenuDropdown = false }
             ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.firewall_settings_title)) },
+                    onClick = {
+                        showMenuDropdown = false
+                        onOpenSettings()
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = null
+                        )
+                    }
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.app_management_refresh)) },
                     onClick = {
