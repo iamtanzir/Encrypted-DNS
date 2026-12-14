@@ -49,6 +49,7 @@ fun HomeQuickActionsCard(
     onDomainRules: () -> Unit,
     onTogglePauseProtection: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenKahfGuard: () -> Unit = {},
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -117,6 +118,22 @@ fun HomeQuickActionsCard(
                     ),
                     accentColor = if (vpnEnabled) DangerRed else MaterialTheme.colorScheme.primary,
                     onClick = onTogglePauseProtection,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Family protection lives here as its own option instead of a banner
+            // above the protection hero, so the hero always shows the VPN state first.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                QuickActionTile(
+                    icon = Icons.Default.Shield,
+                    label = "Kahf Guard family protection",
+                    accentColor = Color(0xFF059669),
+                    onClick = onOpenKahfGuard,
                     modifier = Modifier.weight(1f),
                 )
             }

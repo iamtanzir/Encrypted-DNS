@@ -72,7 +72,6 @@ import com.encrypteddns.app.ui.home.component.VpnPhaseActivityBanner
 import com.encrypteddns.app.ui.home.component.VpnRevokedWarningCard
 import com.encrypteddns.app.ui.home.component.isVisible
 import com.encrypteddns.app.ui.home.component.rememberHomeTipState
-import com.encrypteddns.app.ui.kahfguard.KahfGuardEntryCard
 import com.encrypteddns.app.ui.logs.data.LogFilterStatus
 import org.koin.androidx.compose.koinViewModel
 
@@ -191,8 +190,6 @@ fun HomeScreen(
                 if (privateDnsWarning) {
                     PrivateDnsWarningCard()
                 }
-
-                KahfGuardEntryCard(onClick = onNavigateToKahfGuard)
 
                 if (showRevokedWarning) {
                     VpnRevokedWarningCard(
@@ -321,6 +318,7 @@ fun HomeScreen(
                     onOpenRoutingModeSheet = { showRoutingModeSheet = true },
                     onNavigateToAppLogs = onNavigateToLogsWithQuery,
                     onNavigateToStatistics = onNavigateToStatisticsScreen,
+                    onNavigateToKahfGuard = onNavigateToKahfGuard,
                 )
             }
 

@@ -24,6 +24,14 @@
 - The parental PIN is salted SHA-256 and is verified before any destructive Kahf Guard action. Never log the PIN, salt or hash.
 - Do not add website, store, promo, upstream repo or gist links to the app UI for these features.
 
+## UI structure
+
+- One settings row per value. Settings has a single "DNS Server" row; the verified DoT directory ("Private DNS") is opened from inside that screen (`PrivateDnsDirectoryCard`), not as a second Settings row showing the same upstream.
+- Multiple navigation shortcuts are fine, duplicate settings surfaces are not: never render the same preference value in two Settings rows.
+- The home hero must start with the protection state (`HomeStatusHeader`). Feature promos such as Kahf Guard go to the Quick Actions card or Settings, never above the hero.
+- Kahf Guard status in Settings comes from `KahfGuardLevel.fromHost(upstreamDNS)`; do not add a second stored "level" value.
+- `SettingsProtectionInvariantTest` guards these rules; extend it when changing Settings or the home hero.
+
 ## Firewall
 
 - The firewall is DNS-level (Go engine `FirewallChecker`). `FirewallRule.blockLan` has no packet-level implementation in the vendored `third_party/tunnel.aar`; do not claim it works.

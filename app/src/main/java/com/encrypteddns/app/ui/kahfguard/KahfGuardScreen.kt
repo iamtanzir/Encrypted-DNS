@@ -76,6 +76,7 @@ fun KahfGuardScreen(
     onNavigateBack: () -> Unit,
     onNavigateToApps: () -> Unit = {},
     onNavigateToActivity: () -> Unit = {},
+    showBackButton: Boolean = true,
     viewModel: KahfGuardViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -102,12 +103,15 @@ fun KahfGuardScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Kahf Guard") },
+                windowInsets = if (showBackButton) TopAppBarDefaults.windowInsets else androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                    if (showBackButton) {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back"
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

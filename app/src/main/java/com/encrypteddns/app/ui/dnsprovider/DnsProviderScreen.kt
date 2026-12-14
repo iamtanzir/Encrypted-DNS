@@ -43,6 +43,7 @@ import com.encrypteddns.app.ui.dnsprovider.component.DnsProviderTabs
 import com.encrypteddns.app.ui.dnsprovider.component.DohBypassCard
 import com.encrypteddns.app.ui.dnsprovider.component.FallbackDnsBottomSheet
 import com.encrypteddns.app.ui.dnsprovider.component.FallbackDnsCard
+import com.encrypteddns.app.ui.dnsprovider.component.PrivateDnsDirectoryCard
 import com.encrypteddns.app.ui.dnsprovider.component.WebRtcLeakCard
 import org.koin.androidx.compose.koinViewModel
 
@@ -52,7 +53,8 @@ fun DnsProviderScreen(
     modifier: Modifier = Modifier,
     viewModel: DnsProviderViewModel = koinViewModel(),
     showBackButton: Boolean = true,
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    onNavigateToPrivateDns: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -136,6 +138,12 @@ fun DnsProviderScreen(
                         showLeakTestSheet = true
                     }
                 )
+            }
+
+            // Verified DoT directory. Kept inside this screen so Settings has a
+            // single DNS entry instead of two rows showing the same resolver.
+            item {
+                PrivateDnsDirectoryCard(onClick = onNavigateToPrivateDns)
             }
 
             // Tabs: Built-in vs Custom

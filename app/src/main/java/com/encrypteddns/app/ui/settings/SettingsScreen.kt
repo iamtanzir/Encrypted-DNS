@@ -46,7 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.encrypteddns.app.BuildConfig
 import com.encrypteddns.app.R
 import com.encrypteddns.app.data.datastore.AppPreferences
-import com.encrypteddns.app.data.entities.PrivateDnsMode
+import com.encrypteddns.app.data.entities.KahfGuardLevel
 import com.encrypteddns.app.ui.about.AboutScreen
 import com.encrypteddns.app.ui.appearance.AppearanceLanguageScreen
 import com.encrypteddns.app.ui.appearance.AppearanceNavigationScreen
@@ -54,7 +54,6 @@ import com.encrypteddns.app.ui.appearance.AppearanceThemeScreen
 import com.encrypteddns.app.ui.appmanagement.AppManagementScreen
 import com.encrypteddns.app.ui.component.LocalFloatingBottomBarPadding
 import com.encrypteddns.app.ui.component.rememberIsExpandedLayout
-import com.encrypteddns.app.ui.dnsprovider.DnsProviderScreen
 import com.encrypteddns.app.ui.httpsfiltering.HttpsFilteringScreen
 import com.encrypteddns.app.ui.event.UiEventEffect
 import com.encrypteddns.app.ui.logs.dialog.ConfirmClearLogDialog
@@ -99,7 +98,9 @@ fun SettingsScreen(
     onNavigateToHttpsSettings: () -> Unit = { },
     onNavigateToCertWizard: () -> Unit = { },
     onNavigateToDNSProvider: () -> Unit = { },
-    onNavigateToPrivateDns: () -> Unit = { },
+    onNavigateToKahfGuard: () -> Unit = { },
+    onNavigateToKahfGuardApps: () -> Unit = { },
+    onNavigateToKahfGuardActivity: () -> Unit = { },
     onNavigateToGeoIp: () -> Unit = { },
     onNavigateToFilterSetup: () -> Unit = { },
     hasVpnInBottomBar: Boolean = false,
@@ -126,13 +127,13 @@ fun SettingsScreen(
     val milestoneNotificationsEnabled by viewModel.milestoneNotificationsEnabled.collectAsStateWithLifecycle()
     val homeTipsEnabled by viewModel.homeTipsEnabled.collectAsStateWithLifecycle()
     val upstreamDNS by viewModel.upstreamDns.collectAsStateWithLifecycle()
-    val privateDnsMode by viewModel.privateDnsMode.collectAsStateWithLifecycle()
-    val privateDnsHost by viewModel.privateDnsHost.collectAsStateWithLifecycle()
-    val privateDnsStatus = when (privateDnsMode) {
-        PrivateDnsMode.OFF -> stringResource(R.string.private_dns_mode_off)
-        PrivateDnsMode.AUTOMATIC -> stringResource(R.string.private_dns_mode_automatic)
-        PrivateDnsMode.HOSTNAME -> privateDnsHost
-        PrivateDnsMode.CUSTOM -> stringResource(R.string.private_dns_mode_custom)
+    // The DNS value is displayed only once (DNS Server row). Kahf Guard status is
+    // derived from that same upstream so the two rows can never disagree.
+    val kahfGuardStatus = when (KahfGuardLevel.fromHost(upstreamDNS)) {
+        KahfGuardLevel.LOW -> "Low"
+        KahfGuardLevel.MEDIUM -> "Medium"
+        KahfGuardLevel.HIGH -> "High"
+        null -> "Off"
     }
     val logRetentionDays by viewModel.logRetentionDays.collectAsStateWithLifecycle()
     val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
@@ -198,6 +199,7 @@ fun SettingsScreen(
                         youtubeRestrictedMode = youtubeRestrictedMode,
                         dnsResponseType = dnsResponseType,
                         upstreamDNS = upstreamDNS,
+                        kahfGuardStatus = kahfGuardStatus,
                         onSetAutoReconnect = { viewModel.setAutoReconnect(it) },
                         onSetSafeSearchEnabled = { viewModel.setSafeSearchEnabled(it) },
                         onSetYoutubeRestrictedMode = { viewModel.setYoutubeRestrictedMode(it) },
@@ -209,10 +211,9 @@ fun SettingsScreen(
                             if (isListDetail) activeDetailPane = SettingsDetailPane.DNS_PROVIDER
                             else onNavigateToDNSProvider()
                         },
-                        privateDnsStatus = privateDnsStatus,
-                        onNavigateToPrivateDns = {
-                            if (isListDetail) activeDetailPane = SettingsDetailPane.PRIVATE_DNS
-                            else onNavigateToPrivateDns()
+                        onNavigateToKahfGuard = {
+                            if (isListDetail) activeDetailPane = SettingsDetailPane.KAHF_GUARD
+                            else onNavigateToKahfGuard()
                         }
                     )
 
@@ -427,7 +428,9 @@ fun SettingsScreen(
                             filterBuildMode = filterBuildMode,
                             logRetentionDays = logRetentionDays,
                             updateChannel = updateChannel,
-                            onNavigateToCertWizard = onNavigateToCertWizard
+                            onNavigateToCertWizard = onNavigateToCertWizard,
+                            onNavigateToKahfGuardApps = onNavigateToKahfGuardApps,
+                            onNavigateToKahfGuardActivity = onNavigateToKahfGuardActivity
                         )
                     }
                 }

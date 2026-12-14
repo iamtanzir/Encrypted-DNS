@@ -35,16 +35,25 @@ fun SettingsDetailPaneContent(
     logRetentionDays: Int,
     updateChannel: UpdateChannel,
     onNavigateToCertWizard: () -> Unit,
+    onNavigateToKahfGuardApps: () -> Unit = {},
+    onNavigateToKahfGuardActivity: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     when (activeDetailPane) {
         SettingsDetailPane.DNS_PROVIDER -> DnsProviderScreen(
             showBackButton = false,
-            onNavigateBack = {}
+            onNavigateBack = {},
+            onNavigateToPrivateDns = { onChangeDetailPane(SettingsDetailPane.PRIVATE_DNS) }
         )
         SettingsDetailPane.PRIVATE_DNS -> PrivateDnsScreen(
             showBackButton = false,
-            onNavigateBack = {}
+            onNavigateBack = { onChangeDetailPane(SettingsDetailPane.DNS_PROVIDER) }
+        )
+        SettingsDetailPane.KAHF_GUARD -> com.encrypteddns.app.ui.kahfguard.KahfGuardScreen(
+            onNavigateBack = {},
+            onNavigateToApps = onNavigateToKahfGuardApps,
+            onNavigateToActivity = onNavigateToKahfGuardActivity,
+            showBackButton = false
         )
         SettingsDetailPane.DNS_RESPONSE_TYPE -> DnsResponseTypePane(
             dnsResponseType = dnsResponseType,

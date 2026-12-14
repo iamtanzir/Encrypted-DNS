@@ -133,6 +133,26 @@ the user asks; entries are curated.
 - No third-party telemetry. Upstream's opt-in Sentry metrics
   (`AnalyticsTracker`) are intentionally not ported.
 
+## UI invariants (learned from on-device bugs)
+
+- **One settings row per value.** Settings exposes exactly one DNS row
+  ("DNS Server"). The verified DoT directory ("Private DNS") is a sub-screen
+  opened from inside the DNS Server screen (`PrivateDnsDirectoryCard`), never a
+  second Settings row rendering the same upstream. Two rows that edit the same
+  `upstreamDns` preference are a bug, even if their screens differ.
+- **Multiple shortcuts are fine, duplicate settings are not.** A feature may have
+  more than one entry point (Settings row + home quick-action tile), but each
+  setting/value must be displayed and edited in exactly one place.
+- **The home hero always starts with protection state.** `HomeStatusHeader`
+  ("Protected"/"Unprotected" + power button) is the first content of
+  `heroContent` in `HomeScreen`. Feature promos such as Kahf Guard live in the
+  Quick Actions card or Settings, never as a card above the hero.
+- Kahf Guard status in Settings is derived from the active upstream via
+  `KahfGuardLevel.fromHost(upstreamDNS)` — never from a second stored value.
+- `app/src/test/java/com/encrypteddns/app/ui/SettingsProtectionInvariantTest.kt`
+  enforces these invariants at the source level. Keep its file paths in sync when
+  moving screens, and extend it instead of relying on memory.
+
 ## Comparing with upstream
 
 `pass-with-high-score/blockads-android` is the reference. Fastest workflow:

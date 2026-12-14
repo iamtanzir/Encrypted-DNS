@@ -1,4 +1,4 @@
-package com.encrypteddns.app.ui.kahfguard
+package com.encrypteddns.app.ui.dnsprovider.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,9 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** Home shortcut to the Kahf Guard family protection screen. */
+/**
+ * Entry to the verified DoT / Private DNS directory. The directory is a
+ * sub-screen of the single DNS Server destination, not a second DNS setting.
+ */
 @Composable
-fun KahfGuardEntryCard(
+fun PrivateDnsDirectoryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -51,12 +54,12 @@ fun KahfGuardEntryCard(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Kahf Guard family protection",
+                    text = "Private DNS directory",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "DNS filtering, SafeSearch, content and bedtime control",
+                    text = "Verified DoT resolvers, speed tests and Android Private DNS status",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

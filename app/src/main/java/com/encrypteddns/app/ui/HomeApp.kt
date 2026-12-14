@@ -216,6 +216,7 @@ fun HomeApp(
                     is HttpsSkippedDomainsKey -> SettingsDetailPane.HTTPS_SKIPPED_DOMAINS
                     is DnsProviderKey -> SettingsDetailPane.DNS_PROVIDER
                     is PrivateDnsKey -> SettingsDetailPane.PRIVATE_DNS
+                    is KahfGuardKey -> SettingsDetailPane.KAHF_GUARD
                     is GeoIpKey -> SettingsDetailPane.GEO_IP
                     else -> null
                 }
@@ -415,9 +416,17 @@ fun HomeApp(
                             showBottomBar = false
                             settingsStack.add(DnsProviderKey)
                         },
-                        onNavigateToPrivateDns = {
+                        onNavigateToKahfGuard = {
                             showBottomBar = false
-                            settingsStack.add(PrivateDnsKey)
+                            settingsStack.add(KahfGuardKey)
+                        },
+                        onNavigateToKahfGuardApps = {
+                            showBottomBar = true
+                            currentTab = BottomBarScreen.Firewall
+                        },
+                        onNavigateToKahfGuardActivity = {
+                            currentTab = BottomBarScreen.Home
+                            homeStack.add(StatisticsKey)
                         },
                         onNavigateToGeoIp = {
                             showBottomBar = false
@@ -505,6 +514,9 @@ fun HomeApp(
                     DnsProviderScreen(
                         onNavigateBack = {
                             safePop(currentBackStack)
+                        },
+                        onNavigateToPrivateDns = {
+                            currentBackStack.add(PrivateDnsKey)
                         }
                     )
                 }
@@ -517,13 +529,15 @@ fun HomeApp(
                 }
                 entry<KahfGuardKey> {
                     com.encrypteddns.app.ui.kahfguard.KahfGuardScreen(
-                        onNavigateBack = { safePop(homeStack) },
+                        onNavigateBack = { safePop(currentBackStack) },
                         onNavigateToApps = {
+                            safePop(currentBackStack)
                             showBottomBar = true
                             currentTab = BottomBarScreen.Firewall
                         },
                         onNavigateToActivity = {
-                            showBottomBar = false
+                            safePop(currentBackStack)
+                            currentTab = BottomBarScreen.Home
                             homeStack.add(StatisticsKey)
                         }
                     )

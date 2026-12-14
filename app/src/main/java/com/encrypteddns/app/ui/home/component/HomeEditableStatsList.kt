@@ -97,6 +97,7 @@ fun HomeEditableStatsList(
     onOpenRoutingModeSheet: () -> Unit = {},
     onNavigateToAppLogs: (String) -> Unit = {},
     onNavigateToStatistics: () -> Unit = {},
+    onNavigateToKahfGuard: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -372,6 +373,7 @@ fun HomeEditableStatsList(
                                     onDnsLeakTest = onDnsLeakTest,
                                     onDomainRules = onNavigateToDomainRules,
                                     onTogglePauseProtection = onTogglePauseProtection,
+                                    onOpenKahfGuard = onNavigateToKahfGuard,
                                 )
 
                                 HomeWidgetId.ACTIVE_DNS -> HomeActiveDnsCard(

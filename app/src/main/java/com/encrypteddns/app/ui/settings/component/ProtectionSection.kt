@@ -22,13 +22,13 @@ fun ProtectionSection(
     youtubeRestrictedMode: Boolean,
     dnsResponseType: String,
     upstreamDNS: String,
-    privateDnsStatus: String,
+    kahfGuardStatus: String,
     onSetAutoReconnect: (Boolean) -> Unit,
     onSetSafeSearchEnabled: (Boolean) -> Unit,
     onSetYoutubeRestrictedMode: (Boolean) -> Unit,
     onShowDnsResponseTypeDialog: () -> Unit,
     onNavigateToDNSProvider: () -> Unit,
-    onNavigateToPrivateDns: () -> Unit,
+    onNavigateToKahfGuard: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val dividerColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f)
@@ -42,25 +42,28 @@ fun ProtectionSection(
 
         SettingsCard {
             Column {
-                // 1. DNS Provider
+                // 1. DNS Server. This is the single entry point for the active resolver:
+                //    the verified DoT / Private DNS directory is opened from inside it.
                 SettingItem(
                     iconPainter = painterResource(R.drawable.ic_settings_dns),
                     iconTint = Color(0xFF2563EB),
                     title = stringResource(R.string.dns_provider_title),
+                    desc = "Provider, protocol and Private DNS directory",
                     statusValue = upstreamDNS,
                     onClick = onNavigateToDNSProvider
                 )
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
-                // 2. Private DNS (Android-style DoT hostname + verified provider list)
+                // 2. Family protection hub. A separate option, never a banner above
+                //    the home protection state.
                 SettingItem(
-                    iconPainter = painterResource(R.drawable.ic_settings_https),
-                    iconTint = Color(0xFF0284C7),
-                    title = stringResource(R.string.settings_private_dns),
-                    desc = stringResource(R.string.settings_private_dns_desc),
-                    statusValue = privateDnsStatus,
-                    onClick = onNavigateToPrivateDns
+                    iconPainter = painterResource(R.drawable.ic_shield),
+                    iconTint = Color(0xFF059669),
+                    title = "Kahf Guard family protection",
+                    desc = "DNS filtering, SafeSearch, content and bedtime control",
+                    statusValue = kahfGuardStatus,
+                    onClick = onNavigateToKahfGuard
                 )
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
