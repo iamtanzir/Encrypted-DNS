@@ -13,8 +13,8 @@
 - **Two routing modes** — system-wide blocking through Android `VpnService` (no root) or a root proxy using `iptables` redirection.
 - **DNS filtering engine** — every query is matched against compressed Trie/Bloom filters in memory, so blocking is instant and offline.
 - **Encrypted DNS** — DNS-over-HTTPS, DNS-over-TLS, DNS-over-QUIC and Oblivious DoH resolvers, with automatic fallback.
-- **Private DNS directory** - an Android Private DNS-style screen (Off / Automatic / provider hostname) with 90+ live-verified DoT resolvers, searchable, filterable, with per-resolver latency testing, hostname copy, in-app refresh, a diagnostics interference score, one-tap AutoFix, a today activity feed and grouped blocklist management.
-- **Kahf Guard family protection** - one-tap Low / Medium / High tiers on the Kahf Guard resolver, enforced SafeSearch and YouTube Restricted Mode, content categories (adult, gambling, scams, piracy, social, ads, malware, bypass), a nightly bedtime pause and a parental PIN.
+- **Private DNS directory** - an Android Private DNS-style screen (Off / Automatic / provider hostname) with 90+ live-verified DoT resolvers, searchable, filterable, with per-resolver latency testing, hostname copy, in-app refresh, a diagnostics interference score, one-tap AutoFix, a today activity feed and grouped blocklist management. It is opened from **Settings → DNS Server**, so Settings has a single DNS entry.
+- **Kahf Guard family protection** - one-tap Low / Medium / High tiers on the Kahf Guard resolver, enforced SafeSearch and YouTube Restricted Mode, content categories (adult, gambling, scams, piracy, social, ads, malware, bypass), a nightly bedtime pause and a parental PIN. Opens from Home quick actions and **Settings → Protection**, so it never covers the protection status.
 - **App firewall** - per-app Wi-Fi / mobile / roaming blocking with day-of-week schedules, per-day time windows, an ask-when-an-app-connects prompt and default-deny for newly installed apps.
 - **HTTPS filtering** — optional userspace TCP/IP stack with per-app MITM for browsers, cosmetic CSS and JS scriptlet injection.
 - **Filter management** — many built-in lists (StevenBlack, AdGuard DNS, EasyList and more), region-aware defaults, and custom filter URLs compiled on-device.
@@ -46,7 +46,7 @@ passthrough list bypass interception.
 
 ### Private DNS
 
-**Settings → Private DNS** mirrors Android's own Private DNS screen: choose **Off**, **Automatic** (Cloudflare DoT)
+**Settings → DNS Server → Private DNS directory** mirrors Android's own Private DNS screen: choose **Off**, **Automatic** (Cloudflare DoT)
 or **Private DNS provider hostname** and type any DoT hostname. Below the mode switch there is a searchable
 directory of 90+ live-verified resolvers, filterable by *encrypted*, *no filtering*, *ad blocking*, *family safe*
 and *security*. Tapping a DoT row applies that hostname inside the app's VPN, so it works without root and
